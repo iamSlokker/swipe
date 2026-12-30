@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101014">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://ntfy.sh https://ppng.io; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Swipe Together</title>
+<style>
+  @font-face { font-family: Inter; font-weight: 400; src: url(font/regular.woff) format("woff"); font-display: swap }
+  @font-face { font-family: Inter; font-weight: 700; src: url(font/bold.woff) format("woff"); font-display: swap }
+  :root { --text: #fff; --soft: #ffffffa6; --dark: #1b1b1f }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #101014; color: var(--text); font: 400 16px/1.4 Inter, -apple-system, Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0 }
+
+  /* The film's own colours behind everything, like in the app. */
+  .back { position: fixed; inset: -80px; background-size: cover; background-position: center; filter: blur(52px) saturate(1.35) brightness(.62); opacity: 0; transition: opacity .7s } .back.in { opacity: 1 }
+
+  /* Clear glass: you see through it, only its edge catches the light. */
+  .glass { background: linear-gradient(180deg, #ffffff24, #ffffff0a 46%, #ffffff1a); -webkit-backdrop-filter: blur(10px) saturate(1.8) brightness(1.08); backdrop-filter: blur(10px) saturate(1.8) brightness(1.08); box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #ffffff33, inset 1px 0 1px #ffffff2b, inset -1px 0 1px #ffffff2b, 0 10px 30px #00000047 }
+  /* The app's main button. */
+  .main { background: linear-gradient(180deg, #fff, #e6e6ea 54%, #f7f7f9); color: var(--dark); font-weight: 700; box-shadow: inset 0 2px 3px #fff, inset 0 -3px 7px #0000001f, 0 10px 28px #00000059 }
+
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 480px; margin: 0 auto }
+  nav { display: flex; border-radius: 99px; padding: 5px; font-weight: 700; font-size: 16px; flex: none }
+  nav button { height: 38px; padding: 0 18px; border-radius: 99px; color: var(--soft); font-weight: 700; white-space: nowrap } nav button.on { color: #fff; background: #ffffff33; box-shadow: inset 0 1px 1px #ffffff52, 0 2px 8px #0003 } nav b { margin-left: 5px }
+  #who { flex: none; margin-top: 11px; font-size: 13px; color: var(--soft) } #who i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ffffff66; margin-right: 7px; vertical-align: 1px } #who.on i { background: #fff }
+
+  #deck { position: relative; flex: 1; width: 100%; min-height: 0; margin: 14px 0 18px }
+  .card { position: absolute; inset: 0; margin: auto; aspect-ratio: 2/3; height: 100%; max-width: 100%; max-height: 100%; border-radius: 24px; overflow: hidden; background: #26262c; box-shadow: 0 26px 60px #00000080; touch-action: none; will-change: transform }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s } .card img.in { opacity: 1 }
+  .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 1px #ffffff8c, inset 0 0 0 1px #ffffff2e, inset 0 -1px 1px #ffffff40; pointer-events: none }
+  .card .name { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 26px; font-weight: 700; line-height: 1.2 }
+  .sign { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px; border-radius: 50%; display: grid; place-items: center; opacity: 0; transform: scale(.6) } .sign svg { width: 50px; height: 50px }
+
+  #about, #buttons, nav, #who { position: relative; z-index: 2 }
+  #about { flex: none; width: 100%; text-align: center; min-height: 92px } #about h1 { font-size: 24px; line-height: 1.18; font-weight: 700; letter-spacing: -.4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance }
+  .facts { margin-top: 9px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; font-size: 15px } .facts svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px } .chip { border: 1.5px solid #ffffff8c; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase }
+
+  #buttons { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 16px } #buttons button { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; transition: transform .12s } #buttons button:active { transform: scale(.91) } #buttons svg { width: 30px; height: 30px } #buttons #info { width: 54px; height: 54px } #buttons #info svg { width: 23px; height: 23px }
+
+  .note { display: none; position: absolute; inset: 0; margin: auto; height: fit-content; text-align: center; color: var(--soft); padding: 0 16px } .note b { display: block; color: #fff; font-size: 24px; line-height: 1.2; margin-bottom: 8px }
+  #ask input { display: block; width: 240px; max-width: 100%; margin: 18px auto 14px; height: 60px; border-radius: 18px; border: 0; background: #ffffff1f; color: #fff; font: 700 26px/1 Inter, sans-serif; text-align: center; letter-spacing: 4px; text-transform: lowercase; outline: none; -webkit-user-select: text; user-select: text } #ask button { height: 54px; padding: 0 34px; border-radius: 99px }
+  body.done #end, body.gone #gone, body.ask #ask { display: block } body.ask #buttons, body.ask #about, body.ask nav, body.ask #who { visibility: hidden } body.done #buttons, body.done #about, body.gone #buttons, body.gone #about, body.gone nav, body.gone #who { visibility: hidden } body.gone .card { display: none }
+
+  #liked { display: none; flex: 1; width: 100%; min-height: 0; overflow-y: auto; margin-top: 18px; -webkit-overflow-scrolling: touch } body.likes #liked { display: block } body.likes #deck, body.likes #about, body.likes #buttons { display: none }
+  #liked .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; align-items: start; padding-bottom: 20px } #liked button { text-align: left } #liked .art { aspect-ratio: 2/3; border-radius: 20px; background: #26262c center/cover; box-shadow: inset 0 1px 1px #ffffff8c, inset 0 0 0 1px #ffffff2e, 0 14px 30px #00000059 } #liked h2 { font-size: 15px; font-weight: 700; margin-top: 9px; line-height: 1.25 } #liked p { font-size: 13px; color: var(--soft) } #liked .none { text-align: center; color: var(--soft); margin-top: 34vh }
+
+  .over { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 5 } .over.on { opacity: 1; pointer-events: auto }
+  #sheet { background: #0006; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px) } #sheet > div { width: 100%; max-width: 440px; border-radius: 30px; padding: 26px 24px 20px; background: #1d1d22e0; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 0 1px 1px #ffffff52, inset 0 0 0 1px #ffffff14, 0 30px 80px #000; transform: translateY(40px); transition: transform .3s cubic-bezier(.2, .9, .3, 1) } #sheet.on > div { transform: none }
+  #sheet h2 { font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -.3px } #sheet .facts { justify-content: flex-start } #sheet p { margin: 14px 0 20px; color: #ffffffd9; line-height: 1.5; max-height: 38vh; overflow-y: auto } .wide { width: 100%; height: 54px; border-radius: 99px; font-size: 17px }
+  #match { background: #101014 } #match .art { position: absolute; inset: 0 0 34%; background-size: cover; background-position: center 20% } #match .art::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(#10101400 42%, #101014) } #match .in { position: absolute; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 28px); max-width: 440px; margin: 0 auto; text-align: center }
+  #match .top { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border-radius: 99px; font-weight: 700 } #match .top svg { width: 19px; height: 19px } #match .logo { display: block; margin: 22px auto 0; max-width: 78%; height: 104px; object-fit: contain } #match h2 { font-size: 32px; line-height: 1.12; font-weight: 700; letter-spacing: -.6px; margin-top: 24px } #match p { color: var(--soft); margin: 16px 0 22px }
+  @media (max-height: 640px) { #about h1 { font-size: 20px; -webkit-line-clamp: 1 } #about { min-height: 62px } #buttons { margin-top: 10px } #buttons button { width: 60px; height: 60px } #buttons #info { width: 48px; height: 48px } #deck { margin: 10px 0 12px } }
+</style>
+</head>
+<body>
+<div class="back"></div><div class="back"></div>
+<div id="app">
+  <nav class="glass"><button id="t1" class="on"></button><button id="t2"></button></nav>
+  <div id="who"></div>
+  <div id="deck"><div class="note" id="end"><b></b><span></span></div><div class="note" id="gone"><b></b><span></span></div><div class="note" id="ask"><b></b><input maxlength="9" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" aria-label="Code"><button class="main"></button></div></div>
+  <div id="about"><h1></h1><div class="facts"></div></div>
+  <div id="buttons">
+    <button id="no" class="glass" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button>
+    <button id="info" class="glass" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M12 11v7M12 6.200v.1"/></svg></button>
+    <button id="yes" class="main" aria-label="Yes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.700C5.700 16.300 2.700 12.800 2.700 8.900 2.700 6.100 4.800 4.100 7.400 4.100c1.900 0 3.600 1 4.600 2.700 1-1.700 2.700-2.700 4.600-2.700 2.600 0 4.700 2 4.700 4.800 0 3.900-3 7.400-9.300 11.800z"/></svg></button>
+  </div>
+  <div id="liked"></div>
+</div>
+<div class="over" id="sheet"><div><h2></h2><div class="facts"></div><p></p><button class="main wide"></button></div></div>
+<div class="over" id="match"><div class="art"></div><div class="in"><div class="top glass"></div><img class="logo" alt=""><h2></h2><p></p><button class="main wide"></button></div></div>
+<script>
+const T = { en: { swipe: "Swipe", likes: "You both like", nothing: "Nothing yet. Keep swiping.", close: "Close", one: "Waiting for a second phone", many: "{n} phones", end: "That was the last one", endMore: "When you both like the same one, it shows up on the TV.", gone: "This code has run out", goneMore: "Open Swipe Together on the TV again and scan the new one.", match: "You both like it", tv: "It's on the TV now.", on: "Keep swiping", min: "min", noplot: "No description." },
+  de: { swipe: "Wischen", likes: "Mögt ihr beide", nothing: "Noch nichts. Wischt weiter.", close: "Schließen", one: "Warte auf ein zweites Handy", many: "{n} Handys", end: "Das war der letzte", endMore: "Sobald ihr beide denselben mögt, erscheint er auf dem Fernseher.", gone: "Dieser Code ist abgelaufen", goneMore: "Öffne Swipe Together am Fernseher neu und scanne den neuen Code.", match: "Den mögt ihr beide", tv: "Er ist jetzt auf dem Fernseher.", on: "Weiter wischen", min: "Min.", noplot: "Keine Beschreibung." },
+  es: { swipe: "Deslizar", likes: "Os gustan", nothing: "Aún nada. Seguid.", close: "Cerrar", one: "Esperando otro móvil", many: "{n} móviles", end: "Era la última", endMore: "Cuando os guste la misma a los dos, saldrá en la tele.", gone: "Este código ha caducado", goneMore: "Abre Swipe Together otra vez en la tele y escanea el nuevo.", match: "Os gusta a los dos", tv: "Ya está en la tele.", on: "Seguir", min: "min", noplot: "Sin descripción." },
+  fr: { swipe: "Balayer", likes: "Vous aimez", nothing: "Rien pour l’instant. Continuez.", close: "Fermer", one: "En attente d’un deuxième téléphone", many: "{n} téléphones", end: "C’était le dernier", endMore: "Dès que le même film vous plaît à tous les deux, il s’affiche sur la télé.", gone: "Ce code a expiré", goneMore: "Rouvrez Swipe Together sur la télé et scannez le nouveau code.", match: "Il vous plaît à tous les deux", tv: "Il est maintenant sur la télé.", on: "Continuer", min: "min", noplot: "Pas de description." },
+  it: { swipe: "Scorri", likes: "Vi piacciono", nothing: "Ancora niente. Continuate.", close: "Chiudi", one: "In attesa di un altro telefono", many: "{n} telefoni", end: "Era l’ultimo", endMore: "Quando lo stesso film piace a entrambi, appare sulla TV.", gone: "Questo codice è scaduto", goneMore: "Riapri Swipe Together sulla TV e scansiona quello nuovo.", match: "Piace a tutti e due", tv: "Ora è sulla TV.", on: "Continua", min: "min", noplot: "Nessuna descrizione." },
+  pt: { swipe: "Deslizar", likes: "Os dois gostam", nothing: "Ainda nada. Continuem.", close: "Fechar", one: "À espera de outro telemóvel", many: "{n} telemóveis", end: "Era o último", endMore: "Quando os dois gostarem do mesmo, ele aparece na TV.", gone: "Este código expirou", goneMore: "Abra outra vez o Swipe Together na TV e leia o novo código.", match: "Os dois gostam", tv: "Já está na TV.", on: "Continuar", min: "min", noplot: "Sem descrição." },
+  hi: { swipe: "स्वाइप", likes: "दोनों को पसंद", nothing: "अभी कुछ नहीं। स्वाइप करते रहें।", close: "बंद करें", one: "दूसरे फ़ोन का इंतज़ार", many: "{n} फ़ोन", end: "यह आख़िरी था", endMore: "जब दोनों को एक ही फ़िल्म पसंद आएगी, वह टीवी पर दिखेगी।", gone: "यह कोड अब नहीं चलता", goneMore: "टीवी पर Swipe Together फिर खोलें और नया कोड स्कैन करें।", match: "दोनों को पसंद है", tv: "अब यह टीवी पर है।", on: "जारी रखें", min: "मिनट", noplot: "कोई विवरण नहीं।" } };
+const ASK = { en: ["Type the code from the TV", "Join"], de: ["Gib den Code vom Fernseher ein", "Los"], es: ["Escribe el código de la tele", "Entrar"], fr: ["Tapez le code affiché sur la télé", "Rejoindre"], it: ["Scrivi il codice della TV", "Entra"], pt: ["Escreva o código da TV", "Entrar"], hi: ["टीवी का कोड लिखें", "जुड़ें"] };
+const lang = (navigator.language || "en").slice(0, 2), t = T[lang] || T.en, $ = s => document.querySelector(s), body = document.body.classList;
+// No server of ours: two free public relays only pass the messages on. The TV speaks through ntfy.sh, which keeps what it said for twelve hours;
+// this page answers through ppng.io (a web page may not post to ntfy.sh). The code from the TV names the room.
+const code = location.hash.slice(1).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12), room = "https://ntfy.sh/swipe-together-" + code, door = "https://ppng.io/swipe-together-" + code, keep = "swipe " + code;
+const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.700C5.700 16.300 2.700 12.800 2.700 8.900 2.700 6.100 4.800 4.100 7.400 4.100c1.900 0 3.600 1 4.600 2.700 1-1.700 2.700-2.700 4.600-2.700 2.600 0 4.700 2 4.700 4.800 0 3.900-3 7.400-9.300 11.800z"/></svg>', CROSS = $("#no").innerHTML, STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.500l2.950 6.250 6.850.85-5.050 4.700 1.330 6.800L12 17.750 5.920 21.100l1.330-6.800L2.200 9.600l6.850-.85z"/></svg>';
+let me = null, deck = 0, films = [], at = 0, matches = [], first = true, front = 0;
+let mine = new Set();        // the numbers of the films I liked
+let pieces = {};             // a round's films come in several messages
+let state = null;            // what the TV said last about the room
+let said = "", busy = false, later = 0, moved = Date.now();
+const picture = (f, kind, size) => (f && f.imdb ? `https://images.metahub.space/${kind}/${size}/${f.imdb}/img` : ""), net = navigator.connection || {}, SHARP = net.saveData || net.type === "cellular" ? "medium" : "big";   // the sharpest posters only at home
+const text = (s, v) => { $(s).textContent = v; };
+text("#t1", t.swipe); text("#end b", t.end); text("#end span", t.endMore); text("#gone b", t.gone); text("#gone span", t.goneMore); text("#match p", t.tv); text("#match button", t.on); text("#sheet button", t.close); $("#match .top").innerHTML = HEART + "<span></span>"; text("#match .top span", t.match);
+text("#ask b", (ASK[lang] || ASK.en)[0]); text("#ask button", (ASK[lang] || ASK.en)[1]);
+try { me = sessionStorage.getItem(keep); } catch {}
+if (!me) { me = Array.from(crypto.getRandomValues(new Uint8Array(10)), n => "abcdefghjkmnpqrstuvwxyz23456789"[n % 30]).join(""); try { sessionStorage.setItem(keep, me); } catch {} }
+
+// Tells the TV where I am: {p: my made-up name, n: the round, seen: how many, likes: [numbers of the films]}.
+// The message waits at the door until the TV takes it, one phone at a time; whatever changed meanwhile goes in the next one.
+async function tell() {
+  clearTimeout(later);
+  if (!deck || busy) return;
+  const now = JSON.stringify({ p: me, n: deck, seen: at, likes: [...mine] });
+  if (now === said) return;
+  busy = true;
+  let again = 3000;
+  try {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 25000);
+    const answer = await fetch(door, { method: "POST", body: now, signal: stop.signal });
+    clearTimeout(timer);
+    if (answer.ok) { said = now; again = 0; } else if (answer.status === 400) again = 200 + Math.random() * 600;   // another phone was speaking
+  } catch {}
+  busy = false;
+  try { sessionStorage.setItem(keep + " at", JSON.stringify({ n: deck, at, likes: [...mine] })); } catch {}
+  later = setTimeout(tell, again);
+}
+// What the TV says about the room: {k: "st", n: the round, phones: how many, matches: [numbers of the films]}.
+function room_is(m) {
+  state = m;
+  if (m.n !== deck) return;
+  $("#who").className = m.phones > 1 ? "on" : ""; text("#who", m.phones > 1 ? t.many.replace("{n}", m.phones) : t.one); $("#who").prepend(document.createElement("i"));
+  const news = m.matches.filter(i => Number.isInteger(i) && films[i] && !matches.includes(i));
+  if (!news.length) return;
+  matches = [...matches, ...news]; likes(); if (!first) celebrate(films[news[0]]);
+}
+function load(n) {
+  films = pieces[n].flat().map((f, i) => ({ ...f, genres: f.genres || [], id: i })); deck = n; at = 0; mine = new Set(); matches = []; said = ""; body.remove("gone");
+  try { const was = JSON.parse(sessionStorage.getItem(keep + " at")); if (was && was.n === n) { at = Math.min(films.length, was.at | 0); mine = new Set(was.likes); } } catch {}   // the page was loaded again: go on where I was
+  $("#match").classList.remove("on"); $("#sheet").classList.remove("on");   // a new round on the TV: the last round's film goes away
+  tab(false); draw(); likes(); if (state) room_is(state); if (!first) tell();
+}
+function hear(event) {
+  let m; try { m = JSON.parse(event.message); } catch { return; }
+  if (m.k === "deck" && Number.isInteger(m.n) && Number.isInteger(m.i) && Array.isArray(m.films) && m.of > 0 && m.of <= 30) {
+    (pieces[m.n] = pieces[m.n] || [])[m.i] = m.films;
+    if (m.n > deck && Array.from({ length: m.of }, (_, i) => pieces[m.n][i]).every(Boolean)) load(m.n);
+  } else if (m.k === "st" && Number.isInteger(m.n) && Array.isArray(m.matches)) room_is(m);
+}
+function listen() {
+  if (!code) return void body.add("ask");
+  const stream = new EventSource(room + "/sse?since=3h");
+  stream.onmessage = e => { try { hear(JSON.parse(e.data)); } catch {} };
+  setTimeout(() => { first = false; if (!deck) body.add("gone"); else tell(); }, 3500);   // by now everything that was said before is here
+}
+
+const add = (parent, tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; parent.append(e); return e; };
+function facts(box, f) {
+  box.textContent = ""; if (f.year) add(box, "span", "", String(f.year)); if (f.minutes) add(box, "span", "", `${Math.round(f.minutes)} ${t.min}`);
+  if (f.rating) { const s = add(box, "span"); s.innerHTML = STAR; s.append(f.rating.toFixed(1)); } f.genres.slice(0, 2).forEach(g => add(box, "span", "chip", g));
+}
+function make(f) {
+  const c = document.createElement("div"); c.className = "card"; add(c, "div", "name", f.title);
+  const img = add(c, "img"); img.alt = ""; img.draggable = false; img.onload = () => img.classList.add("in"); img.onerror = () => { if (img.src.includes("/big/")) img.src = picture(f, "poster", "medium"); else img.remove(); }; if (f.imdb) img.src = picture(f, "poster", SHARP);   // one size only: another one can be another picture
+  const y = add(c, "div", "sign y main"), n = add(c, "div", "sign n glass"); y.innerHTML = HEART; n.innerHTML = CROSS; return c;
+}
+function draw() {
+  document.querySelectorAll("#deck .card").forEach(c => c.remove()); body.toggle("done", at >= films.length); if (at >= films.length) return;
+  const f = films[at], two = films[at + 1] && make(films[at + 1]), one = make(f); if (two) { two.style.transform = "scale(.93) translateY(16px)"; two.style.filter = "brightness(.55)"; $("#deck").append(two); }
+  $("#deck").append(one); text("#about h1", f.title); facts($("#about .facts"), f); hold(one);
+  const backs = document.querySelectorAll(".back"), next = backs[front = 1 - front]; if (picture(f, "poster", "small")) { next.style.backgroundImage = `url(${picture(f, "poster", "small")})`; next.classList.add("in"); backs[1 - front].classList.remove("in"); }
+  [2, 3].forEach(n => { if (films[at + n]) new Image().src = picture(films[at + n], "poster", SHARP); });
+}
+
+function hold(c) {
+  let x = 0, y = 0, dx = 0, dy = 0, down = false, when = 0; const sign = (s, v) => { const e = c.querySelector(s); v = Math.min(1, Math.max(0, v)); e.style.opacity = v; e.style.transform = `scale(${.6 + v * .4})`; };
+  c.onpointerdown = e => { down = true; x = e.clientX; y = e.clientY; dx = dy = 0; when = Date.now(); c.setPointerCapture(e.pointerId); c.style.transition = "none"; };
+  c.onpointermove = e => { if (!down) return; dx = e.clientX - x; dy = e.clientY - y; c.style.transform = `translate(${dx}px, ${dy * .35}px) rotate(${dx / 20}deg)`; sign(".y", (dx - 12) / 80); sign(".n", (-dx - 12) / 80); };
+  c.onpointerup = c.onpointercancel = e => {
+    if (!down) return; down = false; const quick = Math.abs(dx) / Math.max(1, Date.now() - when) > .55 && Math.abs(dx) > 34;
+    if (e.type === "pointerup" && (Math.abs(dx) > innerWidth * .26 || quick)) return go(dx > 0);
+    c.style.transition = "transform .35s cubic-bezier(.2, 1.3, .4, 1)"; c.style.transform = ""; sign(".y", 0); sign(".n", 0);
+    if (e.type === "pointerup" && Math.abs(dx) < 8 && Math.abs(dy) < 8) sheet(films[at]);
+  };
+}
+function go(like) {
+  const c = [...document.querySelectorAll("#deck .card")].pop(), f = films[at]; if (!c || !f || c.gone) return;
+  c.gone = true; c.onpointerdown = null; const s = c.querySelector(like ? ".y" : ".n"); s.style.opacity = 1; s.style.transform = "none"; c.style.transition = "transform .36s cubic-bezier(.5, 0, .9, .6)"; c.style.transform = `translate(${like ? 130 : -130}vw, 40px) rotate(${like ? 22 : -22}deg)`;
+  if (like) mine.add(f.id); at++; moved = Date.now(); if (like || at % 5 === 0 || at >= films.length) tell(); setTimeout(draw, 230);   // a "no" alone can wait
+}
+
+function sheet(f) { if (!f) return; text("#sheet h2", f.title); facts($("#sheet .facts"), f); text("#sheet p", f.plot || t.noplot); $("#sheet").classList.add("on"); }
+function tab(on) { body.toggle("likes", on); $("#t1").className = on ? "" : "on"; $("#t2").className = on ? "on" : ""; }
+function likes() {
+  text("#t2", t.likes); if (matches.length) add($("#t2"), "b", "", String(matches.length)); const box = $("#liked"); box.textContent = ""; if (!matches.length) return void add(box, "div", "none", t.nothing);
+  const grid = add(box, "div", "grid"); for (const f of matches.map(id => films.find(x => x.id === id)).filter(Boolean)) { const b = add(grid, "button"), a = add(b, "div", "art"); a.style.backgroundImage = `url(${picture(f, "poster", "medium")})`; add(b, "h2", "", f.title); add(b, "p", "", [f.year, f.minutes ? `${Math.round(f.minutes)} ${t.min}` : ""].filter(Boolean).join("  ·  ")); b.onclick = () => sheet(f); }
+}
+function celebrate(f) {
+  if (!f) return; const logo = $("#match .logo"), name = $("#match h2"); $("#match .art").style.backgroundImage = `url(${picture(f, "background", "medium")}), url(${picture(f, "poster", "medium")})`; name.textContent = f.title; name.style.display = ""; logo.style.display = "none";
+  logo.onload = () => { logo.style.display = ""; name.style.display = "none"; }; logo.onerror = () => {}; if (picture(f, "logo", "medium")) logo.src = picture(f, "logo", "medium"); $("#sheet").classList.remove("on"); $("#match").classList.add("on"); if (navigator.vibrate) navigator.vibrate([60, 60, 120]);
+}
+
+$("#yes").onclick = () => go(true); $("#no").onclick = () => go(false); $("#info").onclick = () => sheet(films[at]); $("#t1").onclick = () => tab(false); $("#t2").onclick = () => tab(true);
+$("#sheet").onclick = e => { if (e.target.id === "sheet" || e.target.tagName === "BUTTON") $("#sheet").classList.remove("on"); }; $("#match button").onclick = () => $("#match").classList.remove("on");
+addEventListener("keydown", e => { if (e.key === "ArrowRight") go(true); if (e.key === "ArrowLeft") go(false); }); document.addEventListener("visibilitychange", () => { if (!document.hidden && deck) { said = ""; tell(); } });
+$("#ask button").onclick = () => { const v = $("#ask input").value.toLowerCase().replace(/[^a-z0-9]/g, ""); if (v.length >= 6) { location.hash = v; location.reload(); } }; $("#ask input").onkeydown = e => { if (e.key === "Enter") $("#ask button").onclick(); };
+addEventListener("hashchange", () => location.reload());
+likes(); listen(); setInterval(() => { if (deck && !document.hidden && Date.now() - moved < 1200000) { said = ""; tell(); } }, 120000);   // "I'm still here", for twenty minutes after the last swipe
+</script>
+</body>
+</html>
