@@ -1,0 +1,15 @@
+<colors>
+  <color name="ground">FF0C0A14</color>
+  <color name="veil">B80C0A14</color>
+  <color name="dim">C40C0A14</color>
+  <color name="clear">000C0A14</color>
+  <color name="deep">F20C0A14</color>
+  <color name="text">FFFFFFFF</color>
+  <color name="soft">B3FFFFFF</color>
+  <color name="glass">26FFFFFF</color>
+  <color name="line">33FFFFFF</color>
+  <color name="edge">B3FFFFFF</color>
+  <color name="dark">FF141318</color>
+  <color name="accent">FF8F7CFF</color>
+  <color name="yes">FF37D67A</color>
+</colors>

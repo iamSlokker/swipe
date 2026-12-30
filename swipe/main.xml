@@ -1,0 +1,201 @@
+<window name="main">
+  <defaultcontrol>9</defaultcontrol>
+  <background>
+    <control type="image"><color>ground</color></control>
+    <!-- Choosing: one of the films, far away behind everything. -->
+    <control type="image">
+      <texture>$INFO[Addon.Info(back)]</texture>
+      <aspectratio>scale</aspectratio>
+      <blur>70</blur>
+      <fadetime wait="100">700</fadetime>
+      <visible>!String.IsEqual(Addon.Info(view),match)</visible>
+    </control>
+    <control type="image">
+      <color>veil</color>
+      <visible>!String.IsEqual(Addon.Info(view),match)</visible>
+    </control>
+    <!-- A match: its picture fills the screen. -->
+    <control type="image">
+      <texture>$INFO[Container(60).ListItem.Art(fanart)]</texture>
+      <aspectratio>scale</aspectratio>
+      <fadetime wait="200">500</fadetime>
+      <visible>String.IsEqual(Addon.Info(view),match)</visible>
+    </control>
+    <control type="image">
+      <width>560</width>
+      <color>dim</color>
+      <visible>String.IsEqual(Addon.Info(view),match)</visible>
+    </control>
+    <control type="gradient">
+      <left>560</left>
+      <width>900</width>
+      <direction>right</direction>
+      <from>dim</from>
+      <to>clear</to>
+      <visible>String.IsEqual(Addon.Info(view),match)</visible>
+    </control>
+    <control type="gradient">
+      <top>480</top>
+      <height>600</height>
+      <direction>down</direction>
+      <from>clear</from>
+      <to>deep</to>
+      <visible>String.IsEqual(Addon.Info(view),match)</visible>
+    </control>
+  </background>
+
+  <controls>
+    <!-- 1. The code -->
+    <control type="group">
+      <visible>!String.IsEqual(Addon.Info(view),match)</visible>
+      <animation type="Visible" effect="fade" start="0" end="100" time="300"/>
+      <control type="label">
+        <left>110</left><top>190</top><width>900</width><height>84</height>
+        <aligny>center</aligny>
+        <font>big</font>
+        <textcolor>text</textcolor>
+        <label>Swipe Together</label>
+      </control>
+      <include content="Step"><param name="top" value="322"/><param name="n" value="1"/><param name="text" value="$INFO[Addon.Info(one)]"/></include>
+      <include content="Step"><param name="top" value="412"/><param name="n" value="2"/><param name="text" value="$INFO[Addon.Info(two)]"/></include>
+      <include content="Step"><param name="top" value="502"/><param name="n" value="3"/><param name="text" value="$INFO[Addon.Info(three)]"/></include>
+
+      <control type="grouplist">
+        <left>110</left><top>612</top><width>900</width><height>70</height>
+        <orientation>horizontal</orientation>
+        <itemgap>18</itemgap>
+        <visible>!String.IsEmpty(Addon.Info(note))</visible>
+        <control type="spinner">
+          <top>17</top><width>36</width><height>36</height>
+          <visible>!String.IsEmpty(Addon.Info(busy))</visible>
+        </control>
+        <control type="textbox">
+          <width>820</width><height>70</height>
+          <aligny>center</aligny>
+          <maxlines>2</maxlines>
+          <font>body</font>
+          <textcolor>soft</textcolor>
+          <label>$INFO[Addon.Info(note)]</label>
+        </control>
+      </control>
+
+      <control type="image">
+        <left>1260</left><top>190</top><width>480</width><height>480</height>
+        <radius>44</radius>
+        <color>FFFFFFFF</color>
+        <shadow blur="60" y="20">99000000</shadow>
+      </control>
+      <control type="image">
+        <left>1278</left><top>208</top><width>444</width><height>444</height>
+        <radius>28</radius>
+        <texture>$INFO[Addon.Info(qr)]</texture>
+        <aspectratio>keep</aspectratio>
+        <fadetime>250</fadetime>
+      </control>
+      <!-- The phones, centred under the code: pills for one or two, a row of small phones for three to eight. -->
+      <include content="Pills"><param name="n" value="1"/><param name="left" value="1335"/><param name="top" value="700"/></include>
+      <include content="Pills"><param name="n" value="2"/><param name="left" value="1170"/><param name="top" value="700"/></include>
+      <include content="Tiles"><param name="n" value="3"/><param name="left" value="1344"/><param name="width" value="312"/><param name="top" value="700"/></include>
+      <include content="Tiles"><param name="n" value="4"/><param name="left" value="1292"/><param name="width" value="416"/><param name="top" value="700"/></include>
+      <include content="Tiles"><param name="n" value="5"/><param name="left" value="1240"/><param name="width" value="520"/><param name="top" value="700"/></include>
+      <include content="TilesSmall"><param name="n" value="6"/><param name="left" value="1260"/><param name="width" value="480"/><param name="top" value="700"/></include>
+      <include content="TilesSmall"><param name="n" value="7"/><param name="left" value="1220"/><param name="width" value="560"/><param name="top" value="700"/></include>
+      <include content="TilesSmall"><param name="n" value="8"/><param name="left" value="1180"/><param name="width" value="640"/><param name="top" value="700"/></include>
+
+      <control type="label">
+        <left>110</left><top>800</top><width>900</width><height>40</height>
+        <aligny>center</aligny>
+        <font>label</font>
+        <textcolor>text</textcolor>
+        <label>$INFO[Addon.Info(from)]</label>
+      </control>
+    </control>
+
+    <!-- 2. What you both like -->
+    <control type="group">
+      <visible>String.IsEqual(Addon.Info(view),match)</visible>
+      <animation type="Visible" effect="fade" start="0" end="100" time="400"/>
+      <control type="grouplist">
+        <left>110</left><top>170</top><width>980</width><height>470</height>
+        <orientation>vertical</orientation>
+        <aligny>bottom</aligny>
+        <itemgap>18</itemgap>
+        <control type="grouplist">
+          <height>50</height>
+          <orientation>horizontal</orientation>
+          <itemgap>14</itemgap>
+          <control type="icon"><top>5</top><width>40</width><height>40</height><icon size="40">heartfilled</icon><color>yes</color></control>
+          <control type="label"><width>auto</width><height>50</height><aligny>center</aligny><font>step</font><textcolor>text</textcolor><label>$INFO[Addon.Info(heading)]</label></control>
+        </control>
+        <control type="image">
+          <width>620</width><height>190</height>
+          <texture>$INFO[Container(60).ListItem.Art(logo)]</texture>
+          <aspectratio>keep</aspectratio>
+          <align>left</align><aligny>bottom</aligny>
+          <visible>!String.IsEmpty(Container(60).ListItem.Art(logo))</visible>
+        </control>
+        <control type="textbox">
+          <width>980</width><maxlines>2</maxlines>
+          <font>big</font><textcolor>text</textcolor>
+          <label>$INFO[Container(60).ListItem.Title]</label>
+          <visible>String.IsEmpty(Container(60).ListItem.Art(logo))</visible>
+        </control>
+        <control type="label">
+          <width>980</width><height>36</height><aligny>center</aligny>
+          <font>pill</font><textcolor>text</textcolor>
+          <label>$INFO[Container(60).ListItem.Label2]</label>
+        </control>
+        <control type="textbox">
+          <width>900</width><maxlines>3</maxlines>
+          <font>body</font><textcolor>soft</textcolor>
+          <label>$INFO[Container(60).ListItem.Plot]</label>
+        </control>
+      </control>
+      <include content="Pills"><param name="n" value="1"/><param name="left" value="1335"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="Pills"><param name="n" value="2"/><param name="left" value="1170"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="Tiles"><param name="n" value="3"/><param name="left" value="1344"/><param name="width" value="312"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="Tiles"><param name="n" value="4"/><param name="left" value="1292"/><param name="width" value="416"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="Tiles"><param name="n" value="5"/><param name="left" value="1240"/><param name="width" value="520"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="TilesSmall"><param name="n" value="6"/><param name="left" value="1260"/><param name="width" value="480"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="TilesSmall"><param name="n" value="7"/><param name="left" value="1220"/><param name="width" value="560"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+      <include content="TilesSmall"><param name="n" value="8"/><param name="left" value="1180"/><param name="width" value="640"/><param name="top" value="170"/><param name="fill" value="veil"/></include>
+    </control>
+    <!-- Together, so whichever list is there gets the selection. -->
+    <control type="group" id="9">
+      <control type="list" id="50">
+        <left>110</left><top>862</top><width>1810</width><height>78</height>
+        <content>Addon(places)</content>
+        <visible>!String.IsEqual(Addon.Info(view),match)</visible>
+        <itemgap>16</itemgap>
+        <padding start="0" end="110"/>
+        <scrolltime>220</scrolltime>
+        <onup>noop</onup>
+        <ondown>noop</ondown>
+        <onleft>noop</onleft>
+        <onright>noop</onright>
+        <itemlayout width="300" height="78">
+          <include content="Place"><param name="fill" value="glass"/><param name="ink" value="text"/></include>
+        </itemlayout>
+        <focusedlayout width="300" height="78">
+          <include content="Place"><param name="fill" value="text"/><param name="ink" value="dark"/></include>
+        </focusedlayout>
+      </control>
+      <control type="list" id="60">
+        <left>110</left><top>676</top><width>1810</width><height>330</height>
+        <content>Addon(matches)</content>
+        <visible>String.IsEqual(Addon.Info(view),match)</visible>
+        <animation type="Visible" effect="fade" start="0" end="100" time="400"/>
+        <itemgap>26</itemgap>
+        <padding start="0" end="110"/>
+        <scrolltime>250</scrolltime>
+        <clip>false</clip>
+        <onup>noop</onup>
+        <ondown>noop</ondown>
+        <onleft>noop</onleft>
+        <onright>noop</onright>
+        <itemlayout width="220" height="330"><include content="Match"/></itemlayout>
+        <focusedlayout width="220" height="330"><include content="Match"><param name="edge" value="FFFFFFFF"/></include></focusedlayout>
+      </control>
+    </control>
+  </controls>
+</window>

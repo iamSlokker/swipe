@@ -1,0 +1,111 @@
+<includes>
+  <include name="Step">
+    <param name="top"/>
+    <param name="n"/>
+    <param name="text"/>
+    <definition>
+      <control type="group">
+        <left>110</left><top>$PARAM[top]</top><width>1000</width><height>70</height>
+        <control type="image"><width>70</width><height>70</height><radius>35</radius><color>glass</color></control>
+        <control type="label"><width>70</width><height>70</height><align>center</align><aligny>center</aligny><font>step</font><textcolor>text</textcolor><label>$PARAM[n]</label></control>
+        <control type="textbox"><left>100</left><width>880</width><height>70</height><aligny>center</aligny><maxlines>2</maxlines><font>step</font><textcolor>text</textcolor><label>$PARAM[text]</label></control>
+      </control>
+    </definition>
+  </include>
+
+  <!-- One or two phones: a pill for each, with how far it is. The dot is green while its page is open. -->
+  <include name="Pills">
+    <param name="n"/>
+    <param name="left"/>
+    <param name="top"/>
+    <param name="fill" default="glass"/>
+    <definition>
+      <control type="panel">
+        <left>$PARAM[left]</left><top>$PARAM[top]</top><width>660</width><height>88</height>
+        <content>Addon(phones)</content>
+        <visible>String.IsEqual(Addon.Info(n),$PARAM[n])</visible>
+        <itemlayout width="330" height="88">
+          <control type="image"><left>8</left><top>6</top><width>314</width><height>76</height><radius>38</radius><color>$PARAM[fill]</color></control>
+          <control type="image"><left>32</left><top>36</top><width>16</width><height>16</height><radius>8</radius><color>yes</color><visible>ListItem.IsWatched</visible></control>
+          <control type="image"><left>32</left><top>36</top><width>16</width><height>16</height><radius>8</radius><color>line</color><visible>!ListItem.IsWatched</visible></control>
+          <control type="label"><left>62</left><top>6</top><width>150</width><height>76</height><aligny>center</aligny><font>pill</font><textcolor>text</textcolor><label>$INFO[ListItem.Title]</label></control>
+          <control type="label"><left>180</left><top>6</top><width>120</width><height>76</height><align>right</align><aligny>center</aligny><font>small</font><textcolor>soft</textcolor><label>$INFO[ListItem.Label2]</label></control>
+        </itemlayout>
+      </control>
+    </definition>
+  </include>
+
+  <!-- Three to eight phones: small phones in one row, each with its number and, under it, how far it is. Always one row, so it never
+       grows into the row of libraries below: bigger ones for three to five, smaller ones for six to eight. A phone that was put away
+       turns pale. -->
+  <include name="Tiles">
+    <param name="n"/>
+    <param name="left"/>
+    <param name="width"/>
+    <param name="top"/>
+    <param name="fill" default="glass"/>
+    <definition>
+      <control type="list">
+        <left>$PARAM[left]</left><top>$PARAM[top]</top><width>$PARAM[width]</width><height>132</height>
+        <content>Addon(phones)</content>
+        <visible>String.IsEqual(Addon.Info(n),$PARAM[n])</visible>
+        <itemlayout width="104" height="132">
+          <control type="image"><left>19</left><width>66</width><height>110</height><radius>17</radius><color>$PARAM[fill]</color><border size="3">edge</border><visible>ListItem.IsWatched</visible></control>
+          <control type="image"><left>19</left><width>66</width><height>110</height><radius>17</radius><color>$PARAM[fill]</color><border size="3">line</border><visible>!ListItem.IsWatched</visible></control>
+          <control type="image"><left>41</left><top>13</top><width>22</width><height>4</height><radius>2</radius><color>edge</color><visible>ListItem.IsWatched</visible></control>
+          <control type="image"><left>41</left><top>13</top><width>22</width><height>4</height><radius>2</radius><color>line</color><visible>!ListItem.IsWatched</visible></control>
+          <control type="label"><left>19</left><top>4</top><width>66</width><height>106</height><align>center</align><aligny>center</aligny><font>step</font><textcolor>text</textcolor><label>$INFO[ListItem.Meta]</label><visible>ListItem.IsWatched</visible></control>
+          <control type="label"><left>19</left><top>4</top><width>66</width><height>106</height><align>center</align><aligny>center</aligny><font>step</font><textcolor>soft</textcolor><label>$INFO[ListItem.Meta]</label><visible>!ListItem.IsWatched</visible></control>
+          <control type="image"><left>19</left><top>124</top><width>66</width><height>8</height><radius>4</radius><color>line</color></control>
+          <control type="progress"><left>19</left><top>124</top><width>66</width><height>8</height><color>yes</color><trackcolor>clear</trackcolor><info>ListItem.PercentPlayed</info></control>
+        </itemlayout>
+      </control>
+    </definition>
+  </include>
+
+  <include name="TilesSmall">
+    <param name="n"/>
+    <param name="left"/>
+    <param name="width"/>
+    <param name="top"/>
+    <param name="fill" default="glass"/>
+    <definition>
+      <control type="list">
+        <left>$PARAM[left]</left><top>$PARAM[top]</top><width>$PARAM[width]</width><height>106</height>
+        <content>Addon(phones)</content>
+        <visible>String.IsEqual(Addon.Info(n),$PARAM[n])</visible>
+        <itemlayout width="80" height="106">
+          <control type="image"><left>14</left><width>52</width><height>88</height><radius>14</radius><color>$PARAM[fill]</color><border size="3">edge</border><visible>ListItem.IsWatched</visible></control>
+          <control type="image"><left>14</left><width>52</width><height>88</height><radius>14</radius><color>$PARAM[fill]</color><border size="3">line</border><visible>!ListItem.IsWatched</visible></control>
+          <control type="image"><left>31</left><top>10</top><width>18</width><height>4</height><radius>2</radius><color>edge</color><visible>ListItem.IsWatched</visible></control>
+          <control type="image"><left>31</left><top>10</top><width>18</width><height>4</height><radius>2</radius><color>line</color><visible>!ListItem.IsWatched</visible></control>
+          <control type="label"><left>14</left><top>4</top><width>52</width><height>84</height><align>center</align><aligny>center</aligny><font>pill</font><textcolor>text</textcolor><label>$INFO[ListItem.Meta]</label><visible>ListItem.IsWatched</visible></control>
+          <control type="label"><left>14</left><top>4</top><width>52</width><height>84</height><align>center</align><aligny>center</aligny><font>pill</font><textcolor>soft</textcolor><label>$INFO[ListItem.Meta]</label><visible>!ListItem.IsWatched</visible></control>
+          <control type="image"><left>14</left><top>100</top><width>52</width><height>6</height><radius>3</radius><color>line</color></control>
+          <control type="progress"><left>14</left><top>100</top><width>52</width><height>6</height><color>yes</color><trackcolor>clear</trackcolor><info>ListItem.PercentPlayed</info></control>
+        </itemlayout>
+      </control>
+    </definition>
+  </include>
+
+  <include name="Place">
+    <param name="fill"/>
+    <param name="ink"/>
+    <definition>
+      <control type="image"><width>300</width><height>78</height><radius>39</radius><color>$PARAM[fill]</color></control>
+      <control type="icon"><left>26</left><top>23</top><width>32</width><height>32</height><icon size="32">check</icon><color>$PARAM[ink]</color><visible>ListItem.IsWatched</visible></control>
+      <control type="label"><left>24</left><width>252</width><height>78</height><align>center</align><aligny>center</aligny><font>pill</font><textcolor>$PARAM[ink]</textcolor><label>$INFO[ListItem.Title]</label><visible>!ListItem.IsWatched</visible></control>
+      <control type="label"><left>66</left><width>212</width><height>78</height><align>left</align><aligny>center</aligny><font>pill</font><textcolor>$PARAM[ink]</textcolor><label>$INFO[ListItem.Title]</label><visible>ListItem.IsWatched</visible></control>
+    </definition>
+  </include>
+
+  <include name="Match">
+    <param name="edge" default="33FFFFFF"/>
+    <definition>
+      <control type="image"><width>220</width><height>330</height><radius>18</radius><color>FF1D1A2C</color></control>
+      <control type="image"><width>220</width><height>330</height><radius>18</radius><texture>$INFO[ListItem.Art(thumb)]</texture><aspectratio>scale</aspectratio><border size="4">$PARAM[edge]</border></control>
+      <control type="icon"><left>75</left><top>105</top><width>70</width><height>70</height><icon size="70">refresh</icon><color>text</color><visible>ListItem.IsFavorite</visible></control>
+      <control type="label"><top>196</top><width>220</width><height>40</height><align>center</align><aligny>center</aligny><font>pill</font><textcolor>text</textcolor><label>$INFO[ListItem.Title]</label><visible>ListItem.IsFavorite</visible></control>
+    </definition>
+  </include>
+</includes>

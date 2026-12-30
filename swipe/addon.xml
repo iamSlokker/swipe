@@ -1,0 +1,18 @@
+<addon id="swipe" name="Swipe Together" version="0.3" author="SLOKKER" api="1">
+  <summary>Can't agree on a film? Swipe through the same ones on your phones. The first one you all like opens on the TV.</summary>
+  <summary lang="de">Ihr könnt euch nicht einigen? Wischt auf euren Handys durch dieselben Filme. Der erste, den ihr alle mögt, öffnet sich am Fernseher.</summary>
+  <summary lang="es">¿No os ponéis de acuerdo? Pasad las mismas películas en vuestros móviles. La primera que os guste a todos se abre en la tele.</summary>
+  <summary lang="fr">Pas d’accord sur le film ? Faites défiler les mêmes films sur vos téléphones. Le premier qui vous plaît à tous s’ouvre sur la télé.</summary>
+  <summary lang="it">Non riuscite a decidere? Scorrete gli stessi film sui vostri telefoni. Il primo che piace a tutti si apre sulla TV.</summary>
+  <summary lang="pt">Não chegam a acordo? Passem os mesmos filmes nos telemóveis. O primeiro de que todos gostarem abre na TV.</summary>
+  <summary lang="hi">फ़िल्म तय नहीं हो रही? अपने-अपने फ़ोन पर वही फ़िल्में स्वाइप करें। जो पहली सबको पसंद आए, वह टीवी पर खुलती है।</summary>
+  <tab label="Swipe Together" icon="heart"/>
+  <page title="Swipe Together"/>
+  <setting id="page" type="url" default="" label="Phone page (leave empty)" label.de="Seite für die Handys (leer lassen)" label.es="Página para los móviles (dejar vacío)" label.fr="Page pour les téléphones (laisser vide)" label.it="Pagina per i telefoni (lasciare vuoto)" label.pt="Página para os telemóveis (deixar vazio)" label.hi="फ़ोन का पेज (खाली छोड़ें)"/>
+  <permissions>
+    <library/>
+    <web>ntfy.sh</web>
+    <web>ppng.io</web>
+    <web>api.qrserver.com</web>
+  </permissions>
+</addon>

@@ -1,0 +1,8 @@
+<fonts>
+  <font name="big" size="68" weight="bold"/>
+  <font name="step" size="34" weight="bold"/>
+  <font name="body" size="28" weight="regular"/>
+  <font name="pill" size="27" weight="bold"/>
+  <font name="small" size="24" weight="regular"/>
+  <font name="label" size="30" weight="bold"/>
+</fonts>
