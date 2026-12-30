@@ -11,58 +11,83 @@
 <style>
   @font-face { font-family: Inter; font-weight: 400; src: url(font/regular.woff) format("woff"); font-display: swap }
   @font-face { font-family: Inter; font-weight: 700; src: url(font/bold.woff) format("woff"); font-display: swap }
-  :root { --text: #fff; --soft: #ffffffa6; --dark: #1b1b1f }
+  :root { --text: #fff; --soft: #ffffffa6; --dark: #1b1b1f; --slow: 1 }
   * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
-  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #101014; color: var(--text); font: 400 16px/1.4 Inter, -apple-system, Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #101014; color: var(--text); font: 400 16px/1.4 Inter, -apple-system, Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-font-smoothing: antialiased; touch-action: none }   /* no browser gestures anywhere but in the two lists that scroll: with "manipulation" here Chrome now and then took a quick second swipe for a scroll of its own and the card fell back */
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0 }
 
-  /* The film's own colours behind everything, like in the app. */
-  .back { position: fixed; inset: -80px; background-size: cover; background-position: center; filter: blur(52px) saturate(1.35) brightness(.62); opacity: 0; transition: opacity .7s } .back.in { opacity: 1 }
+  /* A faint hint of the film's colours behind everything: a picture of six by nine dots, stretched. Soft, and nothing to work out while a card moves. */
+  .tint { position: fixed; left: -15%; top: -10%; width: 130%; height: 120%; opacity: 0; transition: opacity calc(.6s * var(--slow)); pointer-events: none; will-change: opacity } .tint.in { opacity: .5 }
 
-  /* Clear glass: you see through it, only its edge catches the light. */
-  .glass { background: linear-gradient(180deg, #ffffff24, #ffffff0a 46%, #ffffff1a); -webkit-backdrop-filter: blur(10px) saturate(1.8) brightness(1.08); backdrop-filter: blur(10px) saturate(1.8) brightness(1.08); box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #ffffff33, inset 1px 0 1px #ffffff2b, inset -1px 0 1px #ffffff2b, 0 10px 30px #00000047 }
-  /* The app's main button. */
+  /* Glass and the app's main button. No blur of what lies behind: a card flies over these, and a blur would be worked out again for every picture of the flight. */
+  .glass { background: linear-gradient(180deg, #ffffff2e, #ffffff14 46%, #ffffff24); box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #ffffff33, inset 1px 0 1px #ffffff2b, inset -1px 0 1px #ffffff2b, 0 10px 30px #00000047 }
   .main { background: linear-gradient(180deg, #fff, #e6e6ea 54%, #f7f7f9); color: var(--dark); font-weight: 700; box-shadow: inset 0 2px 3px #fff, inset 0 -3px 7px #0000001f, 0 10px 28px #00000059 }
 
-  #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 480px; margin: 0 auto }
-  nav { display: flex; border-radius: 99px; padding: 5px; font-weight: 700; font-size: 16px; flex: none }
-  nav button { height: 38px; padding: 0 18px; border-radius: 99px; color: var(--soft); font-weight: 700; white-space: nowrap } nav button.on { color: #fff; background: #ffffff33; box-shadow: inset 0 1px 1px #ffffff52, 0 2px 8px #0003 } nav b { margin-left: 5px }
-  #who { flex: none; margin-top: 11px; font-size: 13px; color: var(--soft) } #who i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ffffff66; margin-right: 7px; vertical-align: 1px } #who.on i { background: #fff }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 8px) 16px max(env(safe-area-inset-bottom), 14px); max-width: 480px; margin: 0 auto }
 
-  #deck { position: relative; flex: 1; width: 100%; min-height: 0; margin: 14px 0 18px }
-  .card { position: absolute; inset: 0; margin: auto; aspect-ratio: 2/3; height: 100%; max-width: 100%; max-height: 100%; border-radius: 24px; overflow: hidden; background: #26262c; box-shadow: 0 26px 60px #00000080; touch-action: none; will-change: transform }
-  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s } .card img.in { opacity: 1 }
-  .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 1px #ffffff8c, inset 0 0 0 1px #ffffff2e, inset 0 -1px 1px #ffffff40; pointer-events: none }
-  .card .name { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 26px; font-weight: 700; line-height: 1.2 }
-  .sign { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px; border-radius: 50%; display: grid; place-items: center; opacity: 0; transform: scale(.6) } .sign svg { width: 50px; height: 50px }
+  /* Top row: who is in, how far I am, what we like. */
+  #top { position: relative; z-index: 2; flex: none; width: 100%; height: 36px; display: flex; align-items: center; gap: 10px }
+  .cap { flex: none; max-width: 64%; height: 36px; padding: 0 14px; border-radius: 99px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; white-space: nowrap }
+  .cap span { overflow: hidden; text-overflow: ellipsis } .cap i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ffffff66 } .cap.on i { background: #fff } .cap svg { flex: none; width: 15px; height: 15px }
+  #who { flex: 0 1 auto; min-width: 0 }   /* on a narrow phone the long "waiting" words give way, not the number of the film */
+  #count { flex: 1 0 auto; text-align: center; font-size: 13px; font-weight: 700; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #back { display: none } #back svg { width: 13px; height: 13px; margin: 0 -2px 0 -3px }
 
-  #about, #buttons, nav, #who { position: relative; z-index: 2 }
-  #about { flex: none; width: 100%; text-align: center; min-height: 92px } #about h1 { font-size: 24px; line-height: 1.18; font-weight: 700; letter-spacing: -.4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance }
-  .facts { margin-top: 9px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; font-size: 15px } .facts svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px } .chip { border: 1.5px solid #ffffff8c; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase }
+  /* The pile: the next films look out above the one in front. */
+  #deck { position: relative; z-index: 3; flex: 1; min-height: 0; width: 100% }
+  #pile { position: absolute; inset: 23px 0 0; margin: auto; width: min(100% - 40px, 46vh); aspect-ratio: 2 / 3; touch-action: none }
+  @supports (width: 1cqw) { #deck { container-type: size } #pile { width: min(100cqw - 40px, (100cqh - 23px) * .6666) } }
+  /* Two boxes for each film. The outer one follows the finger; the inner one has the film's place in the pile. So a card that is still
+     moving up can be taken at once. Only "transform" and "opacity" ever change: the phone moves pictures it already has. */
+  .card { position: absolute; inset: 0; will-change: transform }
+  .face { position: absolute; inset: 0; border-radius: 26px; box-shadow: 0 14px 34px #0000006b; will-change: transform, opacity; transition: transform calc(.34s * var(--slow)) cubic-bezier(.2, .8, .2, 1), opacity calc(.34s * var(--slow)) }
+  .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: #26262c }
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; -webkit-user-drag: none } .art img.in { opacity: 1 }
+  .art .name { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 24px; font-weight: 700; line-height: 1.2 }
+  .art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 1px #ffffff8c, inset 0 0 0 1px #ffffff2e, inset 0 -1px 1px #ffffff40 }
+  .dim { position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: 0; will-change: opacity; transition: opacity calc(.34s * var(--slow)); pointer-events: none }
+  .sign { position: absolute; top: 16px; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; opacity: 0; will-change: opacity; transition: opacity calc(.16s * var(--slow)); pointer-events: none } .sign svg { width: 26px; height: 26px }
+  .sign.y { left: 16px } .sign.n { right: 16px; background: #1b1b1fe6; box-shadow: inset 0 1px 1px #ffffff52, 0 8px 22px #00000066 }
+  #pile.held .sign, #pile.live .face, #pile.live .dim { transition: none }
 
-  #buttons { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 16px } #buttons button { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; transition: transform .12s } #buttons button:active { transform: scale(.91) } #buttons svg { width: 30px; height: 30px } #buttons #info { width: 54px; height: 54px } #buttons #info svg { width: 23px; height: 23px }
+  #about { position: relative; z-index: 2; flex: none; width: 100%; height: 53px; margin-top: 13px; text-align: center }
+  #about, #count { will-change: transform }   /* the words that change with every film are drawn on sheets of their own: nothing around them is drawn again */
+  #about h1 { font-size: 21px; line-height: 25px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 11px; font-size: 14.5px } .facts svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px } .chip { border: 1.5px solid #ffffff8c; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase }
+  #about .facts { margin-top: 6px; height: 22px; overflow: hidden }
+
+  #buttons { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 10px }
+  #buttons button { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; transition: transform calc(.12s * var(--slow)) } #buttons button:active { transform: scale(.91) } #buttons svg { width: 27px; height: 27px } #buttons #info { width: 48px; height: 48px } #buttons #info svg { width: 21px; height: 21px }
 
   .note { display: none; position: absolute; inset: 0; margin: auto; height: fit-content; text-align: center; color: var(--soft); padding: 0 16px } .note b { display: block; color: #fff; font-size: 24px; line-height: 1.2; margin-bottom: 8px }
   #ask input { display: block; width: 240px; max-width: 100%; margin: 18px auto 14px; height: 60px; border-radius: 18px; border: 0; background: #ffffff1f; color: #fff; font: 700 26px/1 Inter, sans-serif; text-align: center; letter-spacing: 4px; text-transform: lowercase; outline: none; -webkit-user-select: text; user-select: text } #ask button { height: 54px; padding: 0 34px; border-radius: 99px }
-  body.done #end, body.gone #gone, body.ask #ask { display: block } body.ask #buttons, body.ask #about, body.ask nav, body.ask #who { visibility: hidden } body.done #buttons, body.done #about, body.gone #buttons, body.gone #about, body.gone nav, body.gone #who { visibility: hidden } body.gone .card { display: none }
+  body.done #end, body.gone #gone, body.ask #ask, body.wait #wait { display: block }
+  body.ask #top, body.gone #top, body.wait #top, body.ask #about, body.gone #about, body.wait #about, body.done #about, body.ask #buttons, body.gone #buttons, body.wait #buttons, body.done #buttons { visibility: hidden }
+  body.ask #pile, body.gone #pile, body.wait #pile { display: none }
 
-  #liked { display: none; flex: 1; width: 100%; min-height: 0; overflow-y: auto; margin-top: 18px; -webkit-overflow-scrolling: touch } body.likes #liked { display: block } body.likes #deck, body.likes #about, body.likes #buttons { display: none }
-  #liked .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; align-items: start; padding-bottom: 20px } #liked button { text-align: left } #liked .art { aspect-ratio: 2/3; border-radius: 20px; background: #26262c center/cover; box-shadow: inset 0 1px 1px #ffffff8c, inset 0 0 0 1px #ffffff2e, 0 14px 30px #00000059 } #liked h2 { font-size: 15px; font-weight: 700; margin-top: 9px; line-height: 1.25 } #liked p { font-size: 13px; color: var(--soft) } #liked .none { text-align: center; color: var(--soft); margin-top: 34vh }
+  #liked { display: none; flex: 1; width: 100%; min-height: 0; overflow-y: auto; margin-top: 18px; touch-action: pan-y; -webkit-overflow-scrolling: touch }
+  body.likes #back { display: flex } body.likes #liked { display: block } body.likes #deck, body.likes #about, body.likes #buttons, body.likes #who { display: none }
+  body.likes #hearts { background: linear-gradient(180deg, #fff, #e6e6ea 54%, #f7f7f9); color: var(--dark) } body.likes #count { color: #fff; font-size: 15px }
+  #liked .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; align-items: start; padding: 0 2px 20px } #liked button { text-align: left } #liked .pic { aspect-ratio: 2/3; border-radius: 20px; background: #26262c center/cover; box-shadow: inset 0 1px 1px #ffffff8c, inset 0 0 0 1px #ffffff2e, 0 14px 30px #00000059 } #liked h2 { font-size: 15px; font-weight: 700; margin-top: 9px; line-height: 1.25 } #liked p { font-size: 13px; color: var(--soft) } #liked .none { text-align: center; color: var(--soft); margin-top: 34vh }
 
   .over { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 5 } .over.on { opacity: 1; pointer-events: auto }
-  #sheet { background: #0006; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px) } #sheet > div { width: 100%; max-width: 440px; border-radius: 30px; padding: 26px 24px 20px; background: #1d1d22e0; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 0 1px 1px #ffffff52, inset 0 0 0 1px #ffffff14, 0 30px 80px #000; transform: translateY(40px); transition: transform .3s cubic-bezier(.2, .9, .3, 1) } #sheet.on > div { transform: none }
-  #sheet h2 { font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -.3px } #sheet .facts { justify-content: flex-start } #sheet p { margin: 14px 0 20px; color: #ffffffd9; line-height: 1.5; max-height: 38vh; overflow-y: auto } .wide { width: 100%; height: 54px; border-radius: 99px; font-size: 17px }
-  #match { background: #101014 } #match .art { position: absolute; inset: 0 0 34%; background-size: cover; background-position: center 20% } #match .art::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(#10101400 42%, #101014) } #match .in { position: absolute; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 28px); max-width: 440px; margin: 0 auto; text-align: center }
+  #sheet { background: #0009; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px) } #sheet > div { width: 100%; max-width: 440px; border-radius: 30px; padding: 26px 24px 20px; background: #1d1d22; box-shadow: inset 0 1px 1px #ffffff52, inset 0 0 0 1px #ffffff14, 0 30px 80px #000; transform: translateY(40px); transition: transform .3s cubic-bezier(.2, .9, .3, 1); will-change: transform } #sheet.on > div { transform: none }
+  #sheet h2 { font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -.3px } #sheet .facts { justify-content: flex-start; margin-top: 9px } #sheet p { margin: 14px 0 20px; color: #ffffffd9; line-height: 1.5; max-height: 38vh; overflow-y: auto; touch-action: pan-y } .wide { width: 100%; height: 54px; border-radius: 99px; font-size: 17px }
+  #match { background: #101014 } #match .pic { position: absolute; inset: 0 0 34%; background-size: cover; background-position: center 20% } #match .pic::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(#10101400 42%, #101014) } #match .in { position: absolute; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 28px); max-width: 440px; margin: 0 auto; text-align: center }
   #match .top { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border-radius: 99px; font-weight: 700 } #match .top svg { width: 19px; height: 19px } #match .logo { display: block; margin: 22px auto 0; max-width: 78%; height: 104px; object-fit: contain } #match h2 { font-size: 32px; line-height: 1.12; font-weight: 700; letter-spacing: -.6px; margin-top: 24px } #match p { color: var(--soft); margin: 16px 0 22px }
-  @media (max-height: 640px) { #about h1 { font-size: 20px; -webkit-line-clamp: 1 } #about { min-height: 62px } #buttons { margin-top: 10px } #buttons button { width: 60px; height: 60px } #buttons #info { width: 48px; height: 48px } #deck { margin: 10px 0 12px } }
+  @media (max-height: 620px) { #about { margin-top: 9px } #about h1 { font-size: 19px } #buttons { margin-top: 6px; gap: 18px } #buttons button { width: 56px; height: 56px } #buttons #info { width: 44px; height: 44px } }
 </style>
 </head>
 <body>
-<div class="back"></div><div class="back"></div>
+<canvas class="tint" width="6" height="9"></canvas><canvas class="tint" width="6" height="9"></canvas>
 <div id="app">
-  <nav class="glass"><button id="t1" class="on"></button><button id="t2"></button></nav>
-  <div id="who"></div>
-  <div id="deck"><div class="note" id="end"><b></b><span></span></div><div class="note" id="gone"><b></b><span></span></div><div class="note" id="ask"><b></b><input maxlength="9" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" aria-label="Code"><button class="main"></button></div></div>
+  <div id="top">
+    <div id="who" class="cap glass"><i></i><span></span></div>
+    <button id="back" class="cap glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.500L7.500 12l7.500 7.500"/></svg><span></span></button>
+    <div id="count"></div>
+    <button id="hearts" class="cap glass" aria-label="Matches"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.700C5.700 16.300 2.700 12.800 2.700 8.900 2.700 6.100 4.800 4.100 7.400 4.100c1.900 0 3.600 1 4.600 2.700 1-1.700 2.700-2.700 4.600-2.700 2.600 0 4.700 2 4.700 4.800 0 3.900-3 7.400-9.300 11.800z"/></svg><b>0</b></button>
+  </div>
+  <div id="deck"><div id="pile"></div><div class="note" id="end"><b></b><span></span></div><div class="note" id="gone"><b></b><span></span></div><div class="note" id="wait"><b></b><span></span></div><div class="note" id="ask"><b></b><input maxlength="9" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" aria-label="Code"><button class="main"></button></div></div>
   <div id="about"><h1></h1><div class="facts"></div></div>
   <div id="buttons">
     <button id="no" class="glass" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button>
@@ -72,66 +97,78 @@
   <div id="liked"></div>
 </div>
 <div class="over" id="sheet"><div><h2></h2><div class="facts"></div><p></p><button class="main wide"></button></div></div>
-<div class="over" id="match"><div class="art"></div><div class="in"><div class="top glass"></div><img class="logo" alt=""><h2></h2><p></p><button class="main wide"></button></div></div>
+<div class="over" id="match"><div class="pic"></div><div class="in"><div class="top glass"></div><img class="logo" alt=""><h2></h2><p></p><button class="main wide"></button></div></div>
 <script>
-const T = { en: { swipe: "Swipe", likes: "You both like", nothing: "Nothing yet. Keep swiping.", close: "Close", one: "Waiting for a second phone", many: "{n} phones", end: "That was the last one", endMore: "When you both like the same one, it shows up on the TV.", gone: "This code has run out", goneMore: "Open Swipe Together on the TV again and scan the new one.", match: "You both like it", tv: "It's on the TV now.", on: "Keep swiping", min: "min", noplot: "No description." },
-  de: { swipe: "Wischen", likes: "Mögt ihr beide", nothing: "Noch nichts. Wischt weiter.", close: "Schließen", one: "Warte auf ein zweites Handy", many: "{n} Handys", end: "Das war der letzte", endMore: "Sobald ihr beide denselben mögt, erscheint er auf dem Fernseher.", gone: "Dieser Code ist abgelaufen", goneMore: "Öffne Swipe Together am Fernseher neu und scanne den neuen Code.", match: "Den mögt ihr beide", tv: "Er ist jetzt auf dem Fernseher.", on: "Weiter wischen", min: "Min.", noplot: "Keine Beschreibung." },
-  es: { swipe: "Deslizar", likes: "Os gustan", nothing: "Aún nada. Seguid.", close: "Cerrar", one: "Esperando otro móvil", many: "{n} móviles", end: "Era la última", endMore: "Cuando os guste la misma a los dos, saldrá en la tele.", gone: "Este código ha caducado", goneMore: "Abre Swipe Together otra vez en la tele y escanea el nuevo.", match: "Os gusta a los dos", tv: "Ya está en la tele.", on: "Seguir", min: "min", noplot: "Sin descripción." },
-  fr: { swipe: "Balayer", likes: "Vous aimez", nothing: "Rien pour l’instant. Continuez.", close: "Fermer", one: "En attente d’un deuxième téléphone", many: "{n} téléphones", end: "C’était le dernier", endMore: "Dès que le même film vous plaît à tous les deux, il s’affiche sur la télé.", gone: "Ce code a expiré", goneMore: "Rouvrez Swipe Together sur la télé et scannez le nouveau code.", match: "Il vous plaît à tous les deux", tv: "Il est maintenant sur la télé.", on: "Continuer", min: "min", noplot: "Pas de description." },
-  it: { swipe: "Scorri", likes: "Vi piacciono", nothing: "Ancora niente. Continuate.", close: "Chiudi", one: "In attesa di un altro telefono", many: "{n} telefoni", end: "Era l’ultimo", endMore: "Quando lo stesso film piace a entrambi, appare sulla TV.", gone: "Questo codice è scaduto", goneMore: "Riapri Swipe Together sulla TV e scansiona quello nuovo.", match: "Piace a tutti e due", tv: "Ora è sulla TV.", on: "Continua", min: "min", noplot: "Nessuna descrizione." },
-  pt: { swipe: "Deslizar", likes: "Os dois gostam", nothing: "Ainda nada. Continuem.", close: "Fechar", one: "À espera de outro telemóvel", many: "{n} telemóveis", end: "Era o último", endMore: "Quando os dois gostarem do mesmo, ele aparece na TV.", gone: "Este código expirou", goneMore: "Abra outra vez o Swipe Together na TV e leia o novo código.", match: "Os dois gostam", tv: "Já está na TV.", on: "Continuar", min: "min", noplot: "Sem descrição." },
-  hi: { swipe: "स्वाइप", likes: "दोनों को पसंद", nothing: "अभी कुछ नहीं। स्वाइप करते रहें।", close: "बंद करें", one: "दूसरे फ़ोन का इंतज़ार", many: "{n} फ़ोन", end: "यह आख़िरी था", endMore: "जब दोनों को एक ही फ़िल्म पसंद आएगी, वह टीवी पर दिखेगी।", gone: "यह कोड अब नहीं चलता", goneMore: "टीवी पर Swipe Together फिर खोलें और नया कोड स्कैन करें।", match: "दोनों को पसंद है", tv: "अब यह टीवी पर है।", on: "जारी रखें", min: "मिनट", noplot: "कोई विवरण नहीं।" } };
+const T = { en: { swipe: "Swipe", likes: "You both like", nothing: "Nothing yet. Keep swiping.", close: "Close", one: "Waiting for a second phone", many: "{n} phones", end: "That was the last one", endMore: "When you both like the same one, it shows up on the TV.", gone: "This code has run out", goneMore: "Open Swipe Together on the TV again and scan the new one.", match: "You both like it", tv: "It's on the TV now.", on: "Keep swiping", min: "min", noplot: "No description.", likesAll: "You all like", matchAll: "You all like it", endMoreAll: "When you all like the same one, it shows up on the TV.", wait: "Looking for your TV…", waitMore: "No answer yet. Is this phone online?", of: "{a} of {b}" },
+  de: { swipe: "Wischen", likes: "Mögt ihr beide", nothing: "Noch nichts. Wischt weiter.", close: "Schließen", one: "Warte auf ein zweites Handy", many: "{n} Handys", end: "Das war der letzte", endMore: "Sobald ihr beide denselben mögt, erscheint er auf dem Fernseher.", gone: "Dieser Code ist abgelaufen", goneMore: "Öffne Swipe Together am Fernseher neu und scanne den neuen Code.", match: "Den mögt ihr beide", tv: "Er ist jetzt auf dem Fernseher.", on: "Weiter wischen", min: "Min.", noplot: "Keine Beschreibung.", likesAll: "Mögt ihr alle", matchAll: "Den mögt ihr alle", endMoreAll: "Sobald ihr alle denselben mögt, erscheint er auf dem Fernseher.", wait: "Suche deinen Fernseher …", waitMore: "Noch keine Antwort. Ist dieses Handy online?", of: "{a} von {b}" },
+  es: { swipe: "Deslizar", likes: "Os gustan", nothing: "Aún nada. Seguid.", close: "Cerrar", one: "Esperando otro móvil", many: "{n} móviles", end: "Era la última", endMore: "Cuando os guste la misma a los dos, saldrá en la tele.", gone: "Este código ha caducado", goneMore: "Abre Swipe Together otra vez en la tele y escanea el nuevo.", match: "Os gusta a los dos", tv: "Ya está en la tele.", on: "Seguir", min: "min", noplot: "Sin descripción.", likesAll: "Os gustan a todos", matchAll: "Os gusta a todos", endMoreAll: "Cuando os guste la misma a todos, saldrá en la tele.", wait: "Buscando tu tele…", waitMore: "Aún sin respuesta. ¿Tiene conexión este móvil?", of: "{a} de {b}" },
+  fr: { swipe: "Balayer", likes: "Vous aimez", nothing: "Rien pour l’instant. Continuez.", close: "Fermer", one: "En attente d’un deuxième téléphone", many: "{n} téléphones", end: "C’était le dernier", endMore: "Dès que le même film vous plaît à tous les deux, il s’affiche sur la télé.", gone: "Ce code a expiré", goneMore: "Rouvrez Swipe Together sur la télé et scannez le nouveau code.", match: "Il vous plaît à tous les deux", tv: "Il est maintenant sur la télé.", on: "Continuer", min: "min", noplot: "Pas de description.", likesAll: "Vous aimez tous", matchAll: "Il vous plaît à tous", endMoreAll: "Dès que le même film vous plaît à tous, il s’affiche sur la télé.", wait: "Recherche de votre télé…", waitMore: "Pas encore de réponse. Ce téléphone est-il connecté ?", of: "{a} sur {b}" },
+  it: { swipe: "Scorri", likes: "Vi piacciono", nothing: "Ancora niente. Continuate.", close: "Chiudi", one: "In attesa di un altro telefono", many: "{n} telefoni", end: "Era l’ultimo", endMore: "Quando lo stesso film piace a entrambi, appare sulla TV.", gone: "Questo codice è scaduto", goneMore: "Riapri Swipe Together sulla TV e scansiona quello nuovo.", match: "Piace a tutti e due", tv: "Ora è sulla TV.", on: "Continua", min: "min", noplot: "Nessuna descrizione.", likesAll: "Piacciono a tutti", matchAll: "Piace a tutti", endMoreAll: "Quando lo stesso film piace a tutti, appare sulla TV.", wait: "Cerco la tua TV…", waitMore: "Ancora nessuna risposta. Questo telefono è online?", of: "{a} di {b}" },
+  pt: { swipe: "Deslizar", likes: "Os dois gostam", nothing: "Ainda nada. Continuem.", close: "Fechar", one: "À espera de outro telemóvel", many: "{n} telemóveis", end: "Era o último", endMore: "Quando os dois gostarem do mesmo, ele aparece na TV.", gone: "Este código expirou", goneMore: "Abra outra vez o Swipe Together na TV e leia o novo código.", match: "Os dois gostam", tv: "Já está na TV.", on: "Continuar", min: "min", noplot: "Sem descrição.", likesAll: "Todos gostam", matchAll: "Todos gostam", endMoreAll: "Quando todos gostarem do mesmo, ele aparece na TV.", wait: "À procura da sua TV…", waitMore: "Ainda sem resposta. Este telemóvel está online?", of: "{a} de {b}" },
+  hi: { swipe: "स्वाइप", likes: "दोनों को पसंद", nothing: "अभी कुछ नहीं। स्वाइप करते रहें।", close: "बंद करें", one: "दूसरे फ़ोन का इंतज़ार", many: "{n} फ़ोन", end: "यह आख़िरी था", endMore: "जब दोनों को एक ही फ़िल्म पसंद आएगी, वह टीवी पर दिखेगी।", gone: "यह कोड अब नहीं चलता", goneMore: "टीवी पर Swipe Together फिर खोलें और नया कोड स्कैन करें।", match: "दोनों को पसंद है", tv: "अब यह टीवी पर है।", on: "जारी रखें", min: "मिनट", noplot: "कोई विवरण नहीं।", likesAll: "सबको पसंद", matchAll: "सबको पसंद है", endMoreAll: "जब सबको एक ही फ़िल्म पसंद आएगी, वह टीवी पर दिखेगी।", wait: "आपका टीवी ढूँढ रहे हैं…", waitMore: "अभी कोई जवाब नहीं। क्या यह फ़ोन ऑनलाइन है?", of: "{b} में से {a}" } };
 const ASK = { en: ["Type the code from the TV", "Join"], de: ["Gib den Code vom Fernseher ein", "Los"], es: ["Escribe el código de la tele", "Entrar"], fr: ["Tapez le code affiché sur la télé", "Rejoindre"], it: ["Scrivi il codice della TV", "Entra"], pt: ["Escreva o código da TV", "Entrar"], hi: ["टीवी का कोड लिखें", "जुड़ें"] };
 const lang = (navigator.language || "en").slice(0, 2), t = T[lang] || T.en, $ = s => document.querySelector(s), body = document.body.classList;
 // No server of ours: two free public relays only pass the messages on. The TV speaks through ntfy.sh, which keeps what it said for twelve hours;
 // this page answers through ppng.io (a web page may not post to ntfy.sh). The code from the TV names the room.
 const code = location.hash.slice(1).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12), room = "https://ntfy.sh/swipe-together-" + code, door = "https://ppng.io/swipe-together-" + code, keep = "swipe " + code;
-const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.700C5.700 16.300 2.700 12.800 2.700 8.900 2.700 6.100 4.800 4.100 7.400 4.100c1.900 0 3.600 1 4.600 2.700 1-1.700 2.700-2.700 4.600-2.700 2.600 0 4.700 2 4.700 4.800 0 3.900-3 7.400-9.300 11.800z"/></svg>', CROSS = $("#no").innerHTML, STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.500l2.950 6.250 6.850.85-5.050 4.700 1.330 6.800L12 17.750 5.920 21.100l1.330-6.800L2.200 9.600l6.850-.85z"/></svg>';
-let me = null, deck = 0, films = [], at = 0, matches = [], first = true, front = 0;
+const HEART = $("#yes").innerHTML, CROSS = $("#no").innerHTML, STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.500l2.950 6.250 6.850.85-5.050 4.700 1.330 6.800L12 17.750 5.920 21.100l1.330-6.800L2.200 9.600l6.850-.85z"/></svg>';
+let me = null, deck = 0, films = [], at = 0, matches = [], first = true;
 let mine = new Set();        // the numbers of the films I liked
 let pieces = {};             // a round's films come in several messages
 let state = null;            // what the TV said last about the room
-let said = "", busy = false, later = 0, moved = Date.now();
-const picture = (f, kind, size) => (f && f.imdb ? `https://images.metahub.space/${kind}/${size}/${f.imdb}/img` : ""), net = navigator.connection || {}, SHARP = net.saveData || net.type === "cellular" ? "medium" : "big";   // the sharpest posters only at home
-const text = (s, v) => { $(s).textContent = v; };
-text("#t1", t.swipe); text("#end b", t.end); text("#end span", t.endMore); text("#gone b", t.gone); text("#gone span", t.goneMore); text("#match p", t.tv); text("#match button", t.on); text("#sheet button", t.close); $("#match .top").innerHTML = HEART + "<span></span>"; text("#match .top span", t.match);
+let said = "", busy = false, later = 0, soon = 0, moved = Date.now();
+const picture = (f, kind, size) => (f && f.imdb ? `https://images.metahub.space/${kind}/${size}/${f.imdb}/img` : ""), net = navigator.connection || {}, SHARP = net.saveData || net.type === "cellular" ? "medium" : "large";   // 780 dots wide at home, sharp on a phone and light to unpack; "big" is 2000 wide and made the swipe stumble
+const text = (s, v) => { $(s).textContent = v; }, clamp = v => Math.min(1, Math.max(0, v)), all = () => !!state && state.phones > 2;
+text("#back span", t.swipe); text("#end b", t.end); text("#gone b", t.gone); text("#gone span", t.goneMore); text("#wait b", t.wait); text("#match p", t.tv); text("#match button", t.on); text("#sheet button", t.close); $("#match .top").innerHTML = HEART + "<span></span>";
 text("#ask b", (ASK[lang] || ASK.en)[0]); text("#ask button", (ASK[lang] || ASK.en)[1]);
-try { me = sessionStorage.getItem(keep); } catch {}
-if (!me) { me = Array.from(crypto.getRandomValues(new Uint8Array(10)), n => "abcdefghjkmnpqrstuvwxyz23456789"[n % 30]).join(""); try { sessionStorage.setItem(keep, me); } catch {} }
+
+// What this browser remembers about the room: who I am and how far I got. Every tab of one phone is the same phone, and a page that is
+// loaded again goes on where it was. Rooms of other days are forgotten. Who I am is written down again with every note: in a test an
+// iPhone once lost the very first one, and the same phone then counted as a second phone when the page was loaded again.
+const saved = () => { try { return JSON.parse(localStorage.getItem(keep)) || {}; } catch { return {}; } };
+const save = more => { try { localStorage.setItem(keep, JSON.stringify({ ...saved(), ...more, me, t: Date.now() })); } catch {} };
+try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith("swipe ") && k !== keep && !(JSON.parse(localStorage.getItem(k)).t > Date.now() - 864e5)) localStorage.removeItem(k); } } catch {}
+me = saved().me || Array.from(crypto.getRandomValues(new Uint8Array(10)), n => "abcdefghjkmnpqrstuvwxyz23456789"[n % 30]).join(""); save();
 
 // Tells the TV where I am: {p: my made-up name, n: the round, seen: how many, likes: [numbers of the films]}.
 // The message waits at the door until the TV takes it, one phone at a time; whatever changed meanwhile goes in the next one.
+const where = more => JSON.stringify({ p: me, n: deck, seen: at, likes: [...mine], ...more });
 async function tell() {
-  clearTimeout(later);
+  clearTimeout(later); clearTimeout(soon);
   if (!deck || busy) return;
-  const now = JSON.stringify({ p: me, n: deck, seen: at, likes: [...mine] });
+  const now = where();
   if (now === said) return;
   busy = true;
   let again = 3000;
   try {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 25000);
-    const answer = await fetch(door, { method: "POST", body: now, signal: stop.signal });
+    const answer = await fetch(door, { method: "POST", body: now, signal: stop.signal, keepalive: true });
     clearTimeout(timer);
     if (answer.ok) { said = now; again = 0; } else if (answer.status === 400) again = 200 + Math.random() * 600;   // another phone was speaking
   } catch {}
   busy = false;
-  try { sessionStorage.setItem(keep + " at", JSON.stringify({ n: deck, at, likes: [...mine] })); } catch {}
   later = setTimeout(tell, again);
 }
+// The page is being closed: my last answers, and that I no longer hold the others up.
+function leave() { if (deck) try { fetch(door, { method: "POST", body: where({ bye: true }), keepalive: true }).catch(() => {}); } catch {} }
+
 // What the TV says about the room: {k: "st", n: the round, phones: how many, matches: [numbers of the films]}.
 function room_is(m) {
   state = m;
   if (m.n !== deck) return;
-  $("#who").className = m.phones > 1 ? "on" : ""; text("#who", m.phones > 1 ? t.many.replace("{n}", m.phones) : t.one); $("#who").prepend(document.createElement("i"));
+  $("#who").classList.toggle("on", m.phones > 1); text("#who span", m.phones > 1 ? t.many.replace("{n}", m.phones) : t.one); words();
   const news = m.matches.filter(i => Number.isInteger(i) && films[i] && !matches.includes(i));
   if (!news.length) return;
   matches = [...matches, ...news]; likes(); if (!first) celebrate(films[news[0]]);
 }
+// With three or more phones the words say "all" where they said "both".
+function words() { text("#end span", all() ? t.endMoreAll : t.endMore); text("#match .top span", all() ? t.matchAll : t.match); if (body.contains("likes")) text("#count", all() ? t.likesAll : t.likes); }
 function load(n) {
-  films = pieces[n].flat().map((f, i) => ({ ...f, genres: f.genres || [], id: i })); deck = n; at = 0; mine = new Set(); matches = []; said = ""; body.remove("gone");
-  try { const was = JSON.parse(sessionStorage.getItem(keep + " at")); if (was && was.n === n) { at = Math.min(films.length, was.at | 0); mine = new Set(was.likes); } } catch {}   // the page was loaded again: go on where I was
+  films = pieces[n].flat().map((f, i) => ({ ...f, genres: f.genres || [], id: i })); deck = n; at = 0; mine = new Set(); matches = []; said = ""; body.remove("gone", "wait");
+  const was = saved(); if (was.n === n) { at = Math.min(films.length, was.at | 0); mine = new Set((was.likes || []).filter(i => Number.isInteger(i) && i >= 0 && i < films.length)); }   // the page was loaded again: go on where I was
+  save();
   $("#match").classList.remove("on"); $("#sheet").classList.remove("on");   // a new round on the TV: the last round's film goes away
-  tab(false); draw(); likes(); if (state) room_is(state); if (!first) tell();
+  body.remove("likes"); draw(); likes(); words(); if (state) room_is(state); if (!first) tell();
 }
 function hear(event) {
   let m; try { m = JSON.parse(event.message); } catch { return; }
@@ -140,11 +177,16 @@ function hear(event) {
     if (m.n > deck && Array.from({ length: m.of }, (_, i) => pieces[m.n][i]).every(Boolean)) load(m.n);
   } else if (m.k === "st" && Number.isInteger(m.n) && Array.isArray(m.matches)) room_is(m);
 }
+// Until the relay answers, the page says that it is looking: a slow connection is no reason to call the code old. Once the relay has
+// answered, everything that was said before comes at once; if there are no films among it, the code has run out.
 function listen() {
   if (!code) return void body.add("ask");
+  body.add("wait");
   const stream = new EventSource(room + "/sse?since=3h");
+  let open = false;
   stream.onmessage = e => { try { hear(JSON.parse(e.data)); } catch {} };
-  setTimeout(() => { first = false; if (!deck) body.add("gone"); else tell(); }, 3500);   // by now everything that was said before is here
+  stream.onopen = () => { if (open) return; open = true; setTimeout(() => { first = false; body.remove("wait"); if (!deck) body.add("gone"); else tell(); }, 2500); };
+  setTimeout(() => { if (!open) text("#wait span", t.waitMore); }, 9000);
 }
 
 const add = (parent, tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; parent.append(e); return e; };
@@ -152,53 +194,150 @@ function facts(box, f) {
   box.textContent = ""; if (f.year) add(box, "span", "", String(f.year)); if (f.minutes) add(box, "span", "", `${Math.round(f.minutes)} ${t.min}`);
   if (f.rating) { const s = add(box, "span"); s.innerHTML = STAR; s.append(f.rating.toFixed(1)); } f.genres.slice(0, 2).forEach(g => add(box, "span", "chip", g));
 }
-function make(f) {
-  const c = document.createElement("div"); c.className = "card"; add(c, "div", "name", f.title);
-  const img = add(c, "img"); img.alt = ""; img.draggable = false; img.onload = () => img.classList.add("in"); img.onerror = () => { if (img.src.includes("/big/")) img.src = picture(f, "poster", "medium"); else img.remove(); }; if (f.imdb) img.src = picture(f, "poster", SHARP);   // one size only: another one can be another picture
-  const y = add(c, "div", "sign y main"), n = add(c, "div", "sign n glass"); y.innerHTML = HEART; n.innerHTML = CROSS; return c;
+
+// ---- The pile ----
+// cards[0] is the film in front, then the two that look out behind it, then spare ones nobody sees yet: their pictures are loaded,
+// unpacked and drawn before they are needed, so nothing has to be made while a card moves.
+// For looking at the movement, or filming it: "?slow=6" in the address runs every movement six times slower. Nothing else changes.
+const SLOW = Math.min(20, Math.max(1, Number(new URLSearchParams(location.search).get("slow")) || 1)); if (SLOW > 1) document.documentElement.style.setProperty("--slow", SLOW);
+const pile = $("#pile"), SPARE = 6, SLOT = [[0, 1, 0], [11, .94, .38], [21, .88, .62], [29, .82, .8]];   // how far it looks out above, how small, how dark
+let cards = [], size = { w: 0, h: 0 }, drag = null, calm = 0, wish = 0;
+
+function card(f) {
+  const el = document.createElement("div"); el.className = "card";
+  const face = add(el, "div", "face"), art = add(face, "div", "art"); add(art, "div", "name", f.title);
+  const img = add(art, "img"), dim = add(face, "i", "dim"), yes = add(face, "b", "sign y main"), no = add(face, "b", "sign n"); yes.innerHTML = HEART; no.innerHTML = CROSS;
+  const c = { el, face, dim, yes, no, film: f, x: 0, y: 0, busy: 0, hue: null }, show = () => { img.classList.add("in"); quiet(() => colours(c, img)); };
+  img.alt = ""; img.draggable = false; img.decoding = "async";
+  img.onload = () => (img.decode ? img.decode().then(show, show) : show());   // shown once it is unpacked, never unpacked while it moves
+  img.onerror = () => { if (img.src.includes("/large/")) img.src = picture(f, "poster", "medium"); else img.remove(); };
+  if (f.imdb) img.src = picture(f, "poster", SHARP);   // one size only: another one can be another picture
+  return c;
 }
-function draw() {
-  document.querySelectorAll("#deck .card").forEach(c => c.remove()); body.toggle("done", at >= films.length); if (at >= films.length) return;
-  const f = films[at], two = films[at + 1] && make(films[at + 1]), one = make(f); if (two) { two.style.transform = "scale(.93) translateY(16px)"; two.style.filter = "brightness(.55)"; $("#deck").append(two); }
-  $("#deck").append(one); text("#about h1", f.title); facts($("#about .facts"), f); hold(one);
-  const backs = document.querySelectorAll(".back"), next = backs[front = 1 - front]; if (picture(f, "poster", "small")) { next.style.backgroundImage = `url(${picture(f, "poster", "small")})`; next.classList.add("in"); backs[1 - front].classList.remove("in"); }
-  [2, 3].forEach(n => { if (films[at + n]) new Image().src = picture(films[at + n], "poster", SHARP); });
+// Work that can wait is done while nothing moves: no finger down, no card on its way out.
+function quiet(job) { if (drag || performance.now() < calm) setTimeout(quiet, 160, job); else job(); }
+// A card's place, k steps behind the front one. Between two places while a finger pulls the front one away.
+function place(c, k) {
+  const a = SLOT[Math.min(3, Math.floor(k))], b = SLOT[Math.min(3, Math.ceil(k))], f = k - Math.floor(k), s = a[1] + (b[1] - a[1]) * f;
+  c.face.style.transform = `translate3d(0,${(-(a[0] + (b[0] - a[0]) * f) - (1 - s) * size.h / 2).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+  c.dim.style.opacity = (a[2] + (b[2] - a[2]) * f).toFixed(3);
+  c.face.style.opacity = k > 2 ? Math.max(.01, 3 - k).toFixed(3) : 1;   // a spare one is drawn, but so faint that nobody sees it
+}
+function fill() {
+  while (cards.length < SPARE && films[at + cards.length]) { const c = card(films[at + cards.length]); place(c, cards.length); pile.prepend(c.el); cards.push(c); }
+  [SPARE, SPARE + 1].forEach(n => { if (films[at + n]) new Image().src = picture(films[at + n], "poster", SHARP); });   // the ones after that are fetched, no more
+}
+// New spare cards are made while nothing moves: after a card has left, the others have moved up, the colours have changed and no finger
+// is down. Only a run of quick swipes that has used the spare ones up gets its next card at once.
+function refill() { clearTimeout(wish); if (cards.length < 4) return fill(); wish = setTimeout(quiet, 660 * SLOW, fill); }
+function about() {
+  const f = films[at]; body.toggle("done", !!deck && !f);
+  text("#count", body.contains("likes") ? (all() ? t.likesAll : t.likes) : f ? t.of.replace("{a}", at + 1).replace("{b}", films.length) : "");
+  if (f) { text("#about h1", f.title); facts($("#about .facts"), f); tint(); }
+}
+function draw() { cards.forEach(c => c.el.remove()); cards = []; drag = null; pile.classList.remove("held", "live"); about(); fill(); }
+new ResizeObserver(() => { const r = pile.getBoundingClientRect(); if (r.width && (r.width !== size.w || r.height !== size.h)) { size = { w: r.width, h: r.height }; cards.forEach((c, k) => place(c, k)); } }).observe(pile);
+
+// The film's colours, behind everything. Each card works its own out once, from the picture it has anyway (halved step by step, so
+// each dot is the mean of its part). When the card comes to the front there is only a picture of a few dots left to draw.
+const tints = document.querySelectorAll(".tint"); let shown = 0, hue = null;
+function colours(c, img) {
+  if (!cards.includes(c) || !img.naturalWidth) return;
+  let from = img, w = img.naturalWidth, h = img.naturalHeight;
+  while (w > 12) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); const s = document.createElement("canvas"); s.width = w; s.height = h; s.getContext("2d").drawImage(from, 0, 0, w, h); from = s; }
+  c.hue = from; if (cards[0] === c) tint();
+}
+function tint() {
+  const c = cards[0]; if (!c || !c.hue || c.hue === hue) return;   // a film without a picture keeps the colours that were there
+  hue = c.hue;
+  const next = tints[shown = 1 - shown], g = next.getContext("2d"); g.globalAlpha = 1; g.drawImage(hue, 0, 0, 6, 9); g.globalAlpha = .6; g.fillStyle = "#000"; g.fillRect(0, 0, 6, 9);
+  next.classList.add("in"); tints[1 - shown].classList.remove("in");
 }
 
-function hold(c) {
-  let x = 0, y = 0, dx = 0, dy = 0, down = false, when = 0; const sign = (s, v) => { const e = c.querySelector(s); v = Math.min(1, Math.max(0, v)); e.style.opacity = v; e.style.transform = `scale(${.6 + v * .4})`; };
-  c.onpointerdown = e => { down = true; x = e.clientX; y = e.clientY; dx = dy = 0; when = Date.now(); c.setPointerCapture(e.pointerId); c.style.transition = "none"; };
-  c.onpointermove = e => { if (!down) return; dx = e.clientX - x; dy = e.clientY - y; c.style.transform = `translate(${dx}px, ${dy * .35}px) rotate(${dx / 20}deg)`; sign(".y", (dx - 12) / 80); sign(".n", (-dx - 12) / 80); };
-  c.onpointerup = c.onpointercancel = e => {
-    if (!down) return; down = false; const quick = Math.abs(dx) / Math.max(1, Date.now() - when) > .55 && Math.abs(dx) > 34;
-    if (e.type === "pointerup" && (Math.abs(dx) > innerWidth * .26 || quick)) return go(dx > 0);
-    c.style.transition = "transform .35s cubic-bezier(.2, 1.3, .4, 1)"; c.style.transform = ""; sign(".y", 0); sign(".n", 0);
-    if (e.type === "pointerup" && Math.abs(dx) < 8 && Math.abs(dy) < 8) sheet(films[at]);
-  };
+// A finger on the front card. Where it is goes into one number per picture of the screen, not one per message from the finger.
+const turn = (x, side) => Math.max(-15, Math.min(15, x / (size.w || 300) * 13)) * side;
+function paint() {
+  const d = drag; if (!d) return; d.frame = 0;
+  const c = d.c; c.x = d.x; c.y = d.y;
+  c.el.style.transform = `translate3d(${d.x.toFixed(1)}px,${d.y.toFixed(1)}px,0) rotate(${turn(d.x, d.side).toFixed(2)}deg)`;
+  c.yes.style.opacity = clamp((d.x - 14) / 70).toFixed(2); c.no.style.opacity = clamp((-d.x - 14) / 70).toFixed(2);
+  if (d.live) { const p = clamp(Math.abs(d.x) / (size.w * .32)); for (let k = 1; k < cards.length; k++) place(cards[k], k - p); }   // the next ones come up as the front one leaves
 }
-function go(like) {
-  const c = [...document.querySelectorAll("#deck .card")].pop(), f = films[at]; if (!c || !f || c.gone) return;
-  c.gone = true; c.onpointerdown = null; const s = c.querySelector(like ? ".y" : ".n"); s.style.opacity = 1; s.style.transform = "none"; c.style.transition = "transform .36s cubic-bezier(.5, 0, .9, .6)"; c.style.transform = `translate(${like ? 130 : -130}vw, 40px) rotate(${like ? 22 : -22}deg)`;
-  if (like) mine.add(f.id); at++; moved = Date.now(); if (like || at % 5 === 0 || at >= films.length) tell(); setTimeout(draw, 230);   // a "no" alone can wait
+pile.onpointerdown = e => {
+  const c = cards[0]; if (drag || !c || e.button > 0 || !c.el.contains(e.target)) return;
+  const box = pile.getBoundingClientRect(); let x = 0, y = 0;
+  if (c.busy > performance.now()) { const m = new DOMMatrixReadOnly(getComputedStyle(c.el).transform); x = m.m41; y = m.m42; }   // it was still swinging back: take it where it is
+  drag = { id: e.pointerId, c, x0: e.clientX - x, y0: e.clientY - y, x, y, side: e.clientY > box.top + box.height / 2 ? -1 : 1, live: performance.now() > calm, trail: [[e.timeStamp, e.clientX, e.clientY]], frame: 0, far: false };
+  try { pile.setPointerCapture(e.pointerId); } catch {}
+  c.el.style.transition = "none"; pile.classList.add("held"); if (drag.live) pile.classList.add("live"); paint();
+};
+pile.onpointermove = e => {
+  const d = drag; if (!d || e.pointerId !== d.id) return;
+  d.trail.push([e.timeStamp, e.clientX, e.clientY]); if (d.trail.length > 8 * SLOW) d.trail.shift();
+  d.x = e.clientX - d.x0; d.y = e.clientY - d.y0; if (Math.abs(d.x) > 8 || Math.abs(d.y) > 8) d.far = true;
+  if (!d.frame) d.frame = requestAnimationFrame(paint);
+};
+pile.onpointerup = pile.onpointercancel = e => {
+  const d = drag; if (!d || e.pointerId !== d.id) return;
+  drag = null; cancelAnimationFrame(d.frame); pile.classList.remove("held", "live");
+  const end = d.trail[d.trail.length - 1];   // where the finger lifted counts too: a busy phone may not have told the page about the last stretch
+  if (e.type === "pointerup" && (Math.abs(e.clientX - end[1]) > 1 || Math.abs(e.clientY - end[2]) > 1)) { d.trail.push([e.timeStamp, e.clientX, e.clientY]); d.x = e.clientX - d.x0; d.y = e.clientY - d.y0; if (Math.abs(d.x) > 8 || Math.abs(d.y) > 8) d.far = true; }
+  const c = d.c, tr = d.trail, b = tr[tr.length - 1]; let i = 0; while (i < tr.length - 2 && b[0] - tr[i][0] > 90 * SLOW) i++;   // how fast the finger was in its last tenth of a second
+  const ms = Math.max(1, b[0] - tr[i][0]) / SLOW, rest = e.timeStamp - b[0] > 70 * SLOW || tr.length < 2, v = rest ? { x: 0, y: 0 } : { x: (b[1] - tr[i][1]) / ms, y: (b[2] - tr[i][2]) / ms };
+  c.x = d.x; c.y = d.y;
+  const far = Math.abs(d.x) > size.w * .32 && v.x * Math.sign(d.x) > -.25, quick = Math.abs(v.x) > .5 && Math.abs(d.x) > 26 && v.x * d.x > 0;
+  if (e.type === "pointerup" && (far || quick)) return go(d.x > 0, v, d.side);
+  c.busy = performance.now() + 460 * SLOW; c.x = c.y = 0;   // not far enough: it swings back
+  c.el.style.transition = `transform ${.44 * SLOW}s cubic-bezier(.2, 1.25, .35, 1)`; c.el.style.transform = "translate3d(0,0,0)"; c.yes.style.opacity = c.no.style.opacity = 0;
+  cards.forEach((o, k) => place(o, k));
+  if (e.type === "pointerup" && !d.far) sheet(c.film);   // a tap
+};
+pile.oncontextmenu = e => e.preventDefault();
+
+// The front card leaves, by a finger (v: how fast it was, in dots a millisecond) or by a button. It goes on at the finger's speed: the
+// curve starts as steep as the finger was fast. The phone flies it by itself, so the page can do its sums meanwhile.
+function go(like, v, side = 1) {
+  const c = cards[0], f = c && c.film; if (!c || (drag && drag.c === c)) return;
+  cards.shift();
+  const dir = like ? 1 : -1, w = size.w || 300, out = (innerWidth + w) / 2 + w * .4, way = Math.max(40, out - dir * c.x), v0 = v ? Math.max(0, v.x * dir) : 0;
+  const ms = Math.round(Math.max(150, Math.min(v ? 330 : 380, way / Math.max(v0, 1.3)))), steep = Math.max(0, Math.min(2.2, v0 * ms / way));
+  const y = c.y + (v ? Math.max(-160, Math.min(160, v.y * ms * .7)) : 34), r = (v ? turn(c.x, side) : 0) + dir * side * 12;
+  c.el.style.pointerEvents = "none"; (like ? c.yes : c.no).style.opacity = 1; (like ? c.no : c.yes).style.opacity = 0;
+  c.el.style.transition = `transform ${ms * SLOW}ms cubic-bezier(.3,${(.3 * steep).toFixed(3)},.6,.6)`;
+  c.el.style.transform = `translate3d(${(dir * out).toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg)`;
+  setTimeout(() => c.el.remove(), (ms + 90) * SLOW);
+  cards.forEach((o, k) => place(o, k)); calm = performance.now() + 360 * SLOW;   // the others move up
+  if (like) mine.add(f.id); at++; moved = Date.now(); save({ n: deck, at, likes: [...mine] }); refill();
+  requestAnimationFrame(() => requestAnimationFrame(about));   // the next film's name comes two pictures later: the card is on its way before the phone draws words
+  clearTimeout(soon); if (like || at % 5 === 0 || at >= films.length) tell(); else soon = setTimeout(tell, 2500);   // a "no" alone can wait a moment
 }
 
-function sheet(f) { if (!f) return; text("#sheet h2", f.title); facts($("#sheet .facts"), f); text("#sheet p", f.plot || t.noplot); $("#sheet").classList.add("on"); }
-function tab(on) { body.toggle("likes", on); $("#t1").className = on ? "" : "on"; $("#t2").className = on ? "on" : ""; }
+let opened = 0;   // a tap on a card opens the plot as the finger lifts; the click that follows the same tap must not close it again
+function sheet(f) { if (!f) return; text("#sheet h2", f.title); facts($("#sheet .facts"), f); text("#sheet p", f.plot || t.noplot); $("#sheet").classList.add("on"); opened = performance.now(); }
+function tab(on) { body.toggle("likes", on); about(); }
 function likes() {
-  text("#t2", t.likes); if (matches.length) add($("#t2"), "b", "", String(matches.length)); const box = $("#liked"); box.textContent = ""; if (!matches.length) return void add(box, "div", "none", t.nothing);
-  const grid = add(box, "div", "grid"); for (const f of matches.map(id => films.find(x => x.id === id)).filter(Boolean)) { const b = add(grid, "button"), a = add(b, "div", "art"); a.style.backgroundImage = `url(${picture(f, "poster", "medium")})`; add(b, "h2", "", f.title); add(b, "p", "", [f.year, f.minutes ? `${Math.round(f.minutes)} ${t.min}` : ""].filter(Boolean).join("  ·  ")); b.onclick = () => sheet(f); }
+  text("#hearts b", String(matches.length)); const box = $("#liked"); box.textContent = ""; if (!matches.length) return void add(box, "div", "none", t.nothing);
+  const grid = add(box, "div", "grid"); for (const f of matches.map(id => films.find(x => x.id === id)).filter(Boolean)) { const b = add(grid, "button"), a = add(b, "div", "pic"); a.style.backgroundImage = `url(${picture(f, "poster", "medium")})`; add(b, "h2", "", f.title); add(b, "p", "", [f.year, f.minutes ? `${Math.round(f.minutes)} ${t.min}` : ""].filter(Boolean).join("  ·  ")); b.onclick = () => sheet(f); }
 }
 function celebrate(f) {
-  if (!f) return; const logo = $("#match .logo"), name = $("#match h2"); $("#match .art").style.backgroundImage = `url(${picture(f, "background", "medium")}), url(${picture(f, "poster", "medium")})`; name.textContent = f.title; name.style.display = ""; logo.style.display = "none";
+  if (!f) return; const logo = $("#match .logo"), name = $("#match h2"); $("#match .pic").style.backgroundImage = `url(${picture(f, "background", "medium")}), url(${picture(f, "poster", "medium")})`; name.textContent = f.title; name.style.display = ""; logo.style.display = "none";
   logo.onload = () => { logo.style.display = ""; name.style.display = "none"; }; logo.onerror = () => {}; if (picture(f, "logo", "medium")) logo.src = picture(f, "logo", "medium"); $("#sheet").classList.remove("on"); $("#match").classList.add("on"); if (navigator.vibrate) navigator.vibrate([60, 60, 120]);
 }
 
-$("#yes").onclick = () => go(true); $("#no").onclick = () => go(false); $("#info").onclick = () => sheet(films[at]); $("#t1").onclick = () => tab(false); $("#t2").onclick = () => tab(true);
-$("#sheet").onclick = e => { if (e.target.id === "sheet" || e.target.tagName === "BUTTON") $("#sheet").classList.remove("on"); }; $("#match button").onclick = () => $("#match").classList.remove("on");
-addEventListener("keydown", e => { if (e.key === "ArrowRight") go(true); if (e.key === "ArrowLeft") go(false); }); document.addEventListener("visibilitychange", () => { if (!document.hidden && deck) { said = ""; tell(); } });
+$("#yes").onclick = () => go(true); $("#no").onclick = () => go(false); $("#info").onclick = () => sheet(films[at]); $("#hearts").onclick = () => tab(!body.contains("likes")); $("#back").onclick = () => tab(false);
+$("#sheet").onclick = e => { if (performance.now() - opened > 400 && (e.target.id === "sheet" || e.target.tagName === "BUTTON")) $("#sheet").classList.remove("on"); }; $("#match button").onclick = () => $("#match").classList.remove("on");
+addEventListener("keydown", e => { if (e.key === "ArrowRight") go(true); if (e.key === "ArrowLeft") go(false); });
+document.addEventListener("touchstart", () => {}, { passive: true });   // an iPhone hands a tap to a button that came up after a swipe (the match screen) only if the page listens for touches at all: without this line the first tap on that button after a like by swipe did nothing
+document.addEventListener("visibilitychange", () => {
+  if (!deck) return;
+  if (document.hidden) return void tell();   // what was not told yet, before the phone sleeps
+  const was = saved(); if (was.n === deck && (was.at | 0) > at) { at = Math.min(films.length, was.at | 0); mine = new Set(was.likes || []); draw(); }   // another tab of this phone went on
+  said = ""; tell();
+});
+addEventListener("pagehide", leave); addEventListener("pageshow", e => { if (e.persisted && deck) { said = ""; tell(); } });
 $("#ask button").onclick = () => { const v = $("#ask input").value.toLowerCase().replace(/[^a-z0-9]/g, ""); if (v.length >= 6) { location.hash = v; location.reload(); } }; $("#ask input").onkeydown = e => { if (e.key === "Enter") $("#ask button").onclick(); };
 addEventListener("hashchange", () => location.reload());
-likes(); listen(); setInterval(() => { if (deck && !document.hidden && Date.now() - moved < 1200000) { said = ""; tell(); } }, 120000);   // "I'm still here", for twenty minutes after the last swipe
+likes(); words(); listen(); setInterval(() => { if (deck && !document.hidden && Date.now() - moved < 1200000) { said = ""; tell(); } }, 60000);   // "I'm still here", for twenty minutes after the last swipe
 </script>
 </body>
 </html>
