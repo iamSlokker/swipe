@@ -84,6 +84,7 @@
         <radius>44</radius>
         <color>FFFFFFFF</color>
         <shadow blur="60" y="20">99000000</shadow>
+        <visible>String.IsEmpty(Addon.Info(off))</visible>
       </control>
       <control type="image">
         <left>1278</left><top>208</top><width>444</width><height>444</height>
@@ -91,6 +92,7 @@
         <texture>$INFO[Addon.Info(qr)]</texture>
         <aspectratio>keep</aspectratio>
         <fadetime>250</fadetime>
+        <visible>String.IsEmpty(Addon.Info(off))</visible>
       </control>
       <!-- The phones, centred under the code: pills for one or two, a row of small phones for three to eight. -->
       <include content="Pills"><param name="n" value="1"/><param name="left" value="1335"/><param name="top" value="700"/></include>

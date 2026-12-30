@@ -28,7 +28,7 @@ Updates arrive by themselves.
 
 - RealFin asks to let the add-on see your library and connect to three sites. [ntfy.sh](https://ntfy.sh) and [ppng.io](https://ppng.io) are free public relays that pass the messages between the TV and the phones, and api.qrserver.com draws the code.
 - Only film details and which films were liked pass through them. No names and no accounts.
-- The free relay lets one home send about 250 messages a day. That is enough for roughly twenty rounds.
+- The free relay lets one home send about 250 messages a day. That is enough for roughly twenty rounds. When they are used up, the TV says when it works again.
 - The page the phones open is in this repository too. It does nothing on its own: it needs the code from the TV.
 - Posters on the phones come from [Metahub](https://images.metahub.space).
 - The font is Inter, under the SIL Open Font License ([font/Inter-LICENSE.txt](font/Inter-LICENSE.txt)).
